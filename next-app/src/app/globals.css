@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", sans-serif;
+  --font-display: "Satoshi", var(--font-inter), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+/* Tactile beveled button styles */
+.btn-tactile-primary {
+  color: #ffffff;
+  background-color: #141416;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.12) 100%);
+  border: 1px solid #09090b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.btn-tactile-primary:hover:not(:disabled) {
+  background-color: rgba(24, 24, 27, 0.95);
+  border-color: rgba(9, 9, 11, 0.85);
+}
+
+.btn-tactile-secondary {
+  color: #1f2937;
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.6) 100%);
+  border: 1px solid #d1d5db;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1.5px 0 rgba(17, 24, 39, 0.06),
+    0 1px 2px rgba(17, 24, 39, 0.06),
+    0 3px 8px rgba(17, 24, 39, 0.06);
+}
+
+.btn-tactile-secondary:hover:not(:disabled) {
+  background-color: rgba(241, 245, 249, 0.95);
+  border-color: rgba(203, 213, 225, 0.85);
+  color: #111827;
+}
+
+body {
+  color: #111827;
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+@keyframes radial-spinner-fade {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.18;
+  }
+}
