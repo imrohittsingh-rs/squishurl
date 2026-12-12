@@ -35,8 +35,13 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-white text-gray-500 mt-auto border-t border-gray-100">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-8 md:pt-16 md:pb-10">
+    <footer className="relative overflow-hidden bg-white text-gray-500 mt-auto border-t border-gray-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-72 bg-top bg-no-repeat bg-[length:100%_100%] sm:bg-[length:1100px_300px]"
+        style={{ backgroundImage: 'url("/radial-glow.svg")' }}
+      />
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-8 md:pt-16 md:pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
           <div className="md:col-span-5">
             <Link

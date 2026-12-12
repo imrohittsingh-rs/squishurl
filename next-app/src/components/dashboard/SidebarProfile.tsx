@@ -17,6 +17,7 @@ export default function SidebarProfile({
   onSelectProfile,
 }: SidebarProfileProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
 
   const displayName = user.name || "User";
@@ -28,7 +29,9 @@ export default function SidebarProfile({
     <div
       className="relative"
       onMouseEnter={() => setMenuOpen(true)}
-      onMouseLeave={() => setMenuOpen(false)}
+      onMouseLeave={() => {
+        if (!confirmOpen) setMenuOpen(false);
+      }}
     >
       <AnimatePresence>
         {menuOpen && (
@@ -55,6 +58,10 @@ export default function SidebarProfile({
                 size="sm"
                 fullWidth
                 className="rounded-lg text-xs py-1.5"
+                onConfirmOpenChange={(open) => {
+                  setConfirmOpen(open);
+                  if (!open) setMenuOpen(false);
+                }}
                 onSuccess={() => setMenuOpen(false)}
               />
             </div>

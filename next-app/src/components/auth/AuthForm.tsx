@@ -91,25 +91,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
     <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center px-4 py-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-80 flex justify-center overflow-hidden"
-      >
-        <div className="relative h-full w-full max-w-4xl">
-          <div
-            className="absolute -top-28 left-1/2 -translate-x-[68%] h-72 w-[34rem]"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(245, 208, 138, 0.55) 0%, rgba(246, 224, 178, 0.28) 45%, transparent 72%)",
-            }}
-          />
-          <div
-            className="absolute -top-28 left-1/2 -translate-x-[32%] h-72 w-[34rem]"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(226, 186, 204, 0.50) 0%, rgba(238, 212, 224, 0.25) 45%, transparent 72%)",
-            }}
-          />
-        </div>
-      </div>
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-80 bg-top bg-no-repeat bg-[length:100%_100%] sm:bg-[length:1100px_320px]"
+        style={{ backgroundImage: 'url("/radial-glow.svg")' }}
+      />
 
       <div className="relative z-10 w-full max-w-[390px] space-y-6">
         <div className="flex flex-col items-center text-center">
