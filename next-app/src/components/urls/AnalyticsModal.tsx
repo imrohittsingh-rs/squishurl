@@ -1,116 +1,18 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import {
-  FaChrome,
-  FaEdge,
-  FaFacebook,
-  FaFirefoxBrowser,
-  FaGithub,
-  FaGlobe,
-  FaGoogle,
-  FaLinkedin,
-  FaSafari,
-  FaWhatsapp,
-} from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { useEffect, useState } from "react";
 import { IoIosClose } from "react-icons/io";
 import toast from "react-hot-toast";
 import TooltipBadge from "@/components/ui/TooltipBadge";
 import Loader from "@/components/ui/Loader";
+import {
+  parseBrowserLabel,
+  parseRefererLabel,
+  stripProtocol,
+} from "@/components/dashboard/analytics/analyticsFilters";
+import { getFilterOptionIcon } from "@/components/dashboard/analytics/analyticsIcons";
 import { getAnalytics } from "@/services/urlService";
 import type { ShortUrlItem, VisitEntry } from "@/types/url";
-
-const sourceMap: Record<string, { label: string; icon: ReactNode }> = {
-  "github.com": {
-    label: "GitHub",
-    icon: <FaGithub className="text-gray-900 shrink-0" size={13} />,
-  },
-  "linkedin.com": {
-    label: "LinkedIn",
-    icon: <FaLinkedin className="text-blue-600 shrink-0" size={13} />,
-  },
-  "x.com": {
-    label: "X (Twitter)",
-    icon: <FaXTwitter className="text-gray-900 shrink-0" size={13} />,
-  },
-  "google.com": {
-    label: "Google",
-    icon: <FaGoogle className="text-yellow-600 shrink-0" size={13} />,
-  },
-  "facebook.com": {
-    label: "Facebook",
-    icon: <FaFacebook className="text-blue-700 shrink-0" size={13} />,
-  },
-  "whatsapp.com": {
-    label: "WhatsApp",
-    icon: <FaWhatsapp className="text-green-600 shrink-0" size={13} />,
-  },
-  "web.whatsapp.com": {
-    label: "WhatsApp",
-    icon: <FaWhatsapp className="text-green-600 shrink-0" size={13} />,
-  },
-};
-
-const handleReferer = (item: VisitEntry) => {
-  if (!item.referer) {
-    return {
-      label: "Direct",
-      icon: <FaGlobe className="text-gray-700 shrink-0" size={13} />,
-    };
-  }
-
-  try {
-    const hostname = new URL(item.referer).hostname
-      .replace(/^www\./, "")
-      .toLowerCase();
-
-    return (
-      sourceMap[hostname] || {
-        label: hostname,
-        icon: <FaGlobe className="text-gray-700 shrink-0" size={13} />,
-      }
-    );
-  } catch {
-    return {
-      label: "Unknown",
-      icon: <FaGlobe className="text-gray-700 shrink-0" size={13} />,
-    };
-  }
-};
-
-const getBrowser = (userAgent = "") => {
-  const lower = userAgent.toLowerCase();
-
-  if (lower.includes("edg")) {
-    return {
-      label: "Edge",
-      icon: <FaEdge className="text-cyan-500 shrink-0" size={13} />,
-    };
-  }
-  if (lower.includes("chrome")) {
-    return {
-      label: "Chrome",
-      icon: <FaChrome className="text-blue-500 shrink-0" size={13} />,
-    };
-  }
-  if (lower.includes("firefox")) {
-    return {
-      label: "Firefox",
-      icon: <FaFirefoxBrowser className="text-orange-500 shrink-0" size={13} />,
-    };
-  }
-  if (lower.includes("safari")) {
-    return {
-      label: "Safari",
-      icon: <FaSafari className="text-blue-600 shrink-0" size={13} />,
-    };
-  }
-  return {
-    label: "Unknown",
-    icon: <FaGlobe className="text-gray-700 shrink-0" size={13} />,
-  };
-};
 
 type AnalyticsModalProps = {
   url: ShortUrlItem;
@@ -162,8 +64,7 @@ export default function AnalyticsModal({
               Link Analytics
             </h3>
             <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[280px] sm:max-w-md">
-              {baseUrl.replace(/^https?:\/\//, "")}/{url.shortId} &rarr;{" "}
-              {url.redirectUrl}
+              {stripProtocol(baseUrl)}/{url.shortId} &rarr; {url.redirectUrl}
             </p>
           </div>
           <button
@@ -212,8 +113,10 @@ export default function AnalyticsModal({
                       </thead>
                       <tbody className="divide-y divide-gray-50 text-gray-600">
                         {[...history].reverse().map((item, idx) => {
-                          const source = handleReferer(item);
-                          const browser = getBrowser(item.userAgent);
+                          const sourceLabel = parseRefererLabel(item.referer);
+                          const rawBrowser = parseBrowserLabel(item.userAgent);
+                          const browserLabel =
+                            rawBrowser === "Other" ? "Unknown" : rawBrowser;
                           return (
                             <tr
                               key={idx}
@@ -236,8 +139,8 @@ export default function AnalyticsModal({
                                 title={item.referer}
                               >
                                 <div className="flex items-center gap-2">
-                                  {source.icon}
-                                  <span>{source.label}</span>
+                                  {getFilterOptionIcon("referrer", sourceLabel)}
+                                  <span>{sourceLabel}</span>
                                 </div>
                               </td>
                               <td
@@ -245,9 +148,9 @@ export default function AnalyticsModal({
                                 title={item.userAgent}
                               >
                                 <div className="flex items-center gap-2">
-                                  {browser.icon}
+                                  {getFilterOptionIcon("browser", rawBrowser)}
                                   <span className="font-medium text-gray-900">
-                                    {browser.label}
+                                    {browserLabel}
                                   </span>
                                 </div>
                               </td>

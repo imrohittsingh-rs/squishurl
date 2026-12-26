@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 426" width="560" height="426" fill="none">
+  <defs>
+    <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#111827" flood-opacity="0.06" />
+    </filter>
+    <linearGradient id="bottom-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="93%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="edge-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C59A4" />
+      <stop offset="50%" stop-color="#148EE6" />
+      <stop offset="100%" stop-color="#35D09D" />
+    </linearGradient>
+    <linearGradient id="ff-grad" x1="0.85" y1="0.1" x2="0.15" y2="0.9">
+      <stop offset="0%" stop-color="#FFD23F" />
+      <stop offset="50%" stop-color="#FF7139" />
+      <stop offset="100%" stop-color="#E12D39" />
+    </linearGradient>
+    <clipPath id="flag-clip">
+      <rect x="0" y="0" width="20" height="14" rx="2.5" />
+    </clipPath>
+    <clipPath id="chrome-clip">
+      <circle cx="9" cy="9" r="8.2" />
+    </clipPath>
+  </defs>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, sans-serif">
+    <!-- Back card: Browsers / Devices / OS (blue #dbeafe) -->
+    <g transform="translate(32 42) rotate(-3.2)">
+      <rect x="0" y="0" width="420" height="310" rx="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2" filter="url(#card-shadow)" />
+
+      <!-- Segmented Tabs -->
+      <rect x="16" y="16" width="388" height="36" rx="10" fill="#F3F4F6" />
+      <rect x="20" y="20" width="124" height="28" rx="7" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.7" />
+      <text x="82" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#111827">Browsers</text>
+      <text x="210" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#4B5563">Devices</text>
+      <text x="338" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#4B5563">OS</text>
+
+      <!-- Row 1: Chrome (703) -->
+      <rect x="16" y="66" width="388" height="32" rx="8" fill="#DBEAFE" />
+      <g transform="translate(26 73)" clip-path="url(#chrome-clip)">
+        <circle cx="9" cy="9" r="8.2" fill="#34A853" />
+        <path fill="#EA4335" d="M1.8 4.8A8.2 8.2 0 0 1 16.2 4.8H9a4.1 4.1 0 0 0-3.55 2.05L1.8 4.8Z" />
+        <path fill="#FBBC05" d="M16.2 4.8A8.2 8.2 0 0 1 9 17.2l3.55-6.15A4.1 4.1 0 0 0 9 4.8h7.2Z" />
+        <path fill="#EA4335" d="M1.8 4.8l3.55 2.05A4.1 4.1 0 0 1 9 4.8h7.2A8.2 8.2 0 0 0 1.8 4.8Z" />
+        <circle cx="9" cy="9" r="4.1" fill="#FFFFFF" />
+        <circle cx="9" cy="9" r="3.2" fill="#4285F4" />
+      </g>
+      <text x="52" y="86.5" font-size="13" font-weight="500" fill="#111827">Chrome</text>
+      <text x="394" y="86.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">703</text>
+
+      <!-- Row 2: Safari -->
+      <rect x="16" y="106" width="230" height="32" rx="8" fill="#DBEAFE" />
+      <g transform="translate(26 113)">
+        <circle cx="9" cy="9" r="8" fill="#E5E7EB" />
+        <circle cx="9" cy="9" r="6.8" fill="#1B9AF7" />
+        <polygon points="12.8,5.2 10.1,10.1 7.9,7.9" fill="#EF4444" />
+        <polygon points="5.2,12.8 7.9,7.9 10.1,10.1" fill="#F8FAFC" />
+        <circle cx="9" cy="9" r="0.7" fill="#1E293B" />
+      </g>
+
+      <!-- Row 3: Firefox -->
+      <rect x="16" y="146" width="160" height="32" rx="8" fill="#DBEAFE" />
+      <g transform="translate(26 153)">
+        <circle cx="9" cy="9" r="4.2" fill="#1D64D8" />
+        <path fill="url(#ff-grad)" d="M13.6 3.7c1.2 1.2 1.9 2.9 1.9 4.7 0 4.3-3.4 7.7-7.7 7.7S.9 12.7.9 8.4c0-2.1.7-4 2-5.4-.3 1-.3 2.1 0 3.1.4 1.4 1.3 2.5 2.5 3.1-1-1.1-1.4-2.7-.9-4.2.5-1.5 1.8-2.6 3.3-2.8-.6.8-.8 1.9-.5 2.9.2.9.8 1.6 1.5 2-1 .1-1.9.8-2.1 1.8-.4 1.4.5 2.9 1.9 3.3 1.4.4 2.9-.5 3.3-1.9.3-1.1-.1-2.2-.9-2.9.6-1 .7-2.2.3-3.4Z" />
+        <circle cx="9.2" cy="9.4" r="2.8" fill="#1D64D8" />
+      </g>
+
+      <!-- Row 4: Edge -->
+      <rect x="16" y="186" width="110" height="32" rx="8" fill="#DBEAFE" />
+      <g transform="translate(26 193)">
+        <circle cx="9" cy="9" r="7.8" fill="url(#edge-grad)" />
+        <path fill="#0C3F7D" d="M9 16.8A7.8 7.8 0 0 1 2.8 4.2c-.6 2.1.3 4.8 2.6 6.1 1.4.8 3.2.8 4.7.2 1.3-.5 2.5-.3 3.2.5.9 1.1.5 2.8-.8 4-1.1 1-2.3 1.8-3.5 1.8Z" />
+        <circle cx="9" cy="9.2" r="3.4" fill="#FFFFFF" />
+      </g>
+    </g>
+
+    <!-- Front card: Countries / Cities / Continents (green #dcfce7) -->
+    <g transform="translate(88 140) rotate(-3.2)">
+      <rect x="0" y="0" width="420" height="310" rx="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2" filter="url(#card-shadow)" />
+
+      <!-- Segmented Tabs -->
+      <rect x="16" y="16" width="388" height="36" rx="10" fill="#F3F4F6" />
+      <rect x="20" y="20" width="124" height="28" rx="7" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="0.7" />
+      <text x="82" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#111827">Countries</text>
+      <text x="210" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#4B5563">Cities</text>
+      <text x="338" y="38.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#4B5563">Continents</text>
+
+      <!-- Row 1: United States (462) -->
+      <rect x="16" y="66" width="388" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 74)">
+        <g clip-path="url(#flag-clip)">
+          <rect width="20" height="14" fill="#FFFFFF" />
+          <rect y="0" width="20" height="2" fill="#DC2626" />
+          <rect y="4" width="20" height="2" fill="#DC2626" />
+          <rect y="8" width="20" height="2" fill="#DC2626" />
+          <rect y="12" width="20" height="2" fill="#DC2626" />
+          <rect width="9" height="8" fill="#1D4ED8" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="85.5" font-size="13" font-weight="500" fill="#111827">United States</text>
+      <text x="394" y="85.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">462</text>
+
+      <!-- Row 2: United Kingdom (224) -->
+      <rect x="16" y="103" width="188" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 111)">
+        <g clip-path="url(#flag-clip)">
+          <rect width="20" height="14" fill="#1E3A8A" />
+          <path d="M0 0 L20 14 M20 0 L0 14" stroke="#FFFFFF" stroke-width="2.6" />
+          <path d="M0 0 L20 14 M20 0 L0 14" stroke="#DC2626" stroke-width="1.1" />
+          <rect x="8.2" y="0" width="3.6" height="14" fill="#FFFFFF" />
+          <rect x="0" y="5.2" width="20" height="3.6" fill="#FFFFFF" />
+          <rect x="9" y="0" width="2" height="14" fill="#DC2626" />
+          <rect x="0" y="6" width="20" height="2" fill="#DC2626" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="122.5" font-size="13" font-weight="500" fill="#111827">United Kingdom</text>
+      <text x="394" y="122.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">224</text>
+
+      <!-- Row 3: India (186) -->
+      <rect x="16" y="140" width="156" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 148)">
+        <g clip-path="url(#flag-clip)">
+          <rect y="0" width="20" height="4.67" fill="#FF9933" />
+          <rect y="4.67" width="20" height="4.67" fill="#FFFFFF" />
+          <rect y="9.33" width="20" height="4.67" fill="#138808" />
+          <circle cx="10" cy="7" r="1.5" stroke="#1D4ED8" stroke-width="0.7" fill="none" />
+          <circle cx="10" cy="7" r="0.4" fill="#1D4ED8" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="159.5" font-size="13" font-weight="500" fill="#111827">India</text>
+      <text x="394" y="159.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">186</text>
+
+      <!-- Row 4: Canada (142) -->
+      <rect x="16" y="177" width="119" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 185)">
+        <g clip-path="url(#flag-clip)">
+          <rect width="20" height="14" fill="#FFFFFF" />
+          <rect x="0" width="5" height="14" fill="#DC2626" />
+          <rect x="15" width="5" height="14" fill="#DC2626" />
+          <path fill="#DC2626" d="M10 3.5l.8 2 1.8-.4-.9 1.6 1.2.9-1.6.4.2 1.4-1.2-.3V11h-.6V9.1l-1.2.3.2-1.4-1.6-.4 1.2-.9-.9-1.6 1.8.4Z" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="196.5" font-size="13" font-weight="500" fill="#111827">Canada</text>
+      <text x="394" y="196.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">142</text>
+
+      <!-- Row 5: Germany (119) -->
+      <rect x="16" y="214" width="100" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 222)">
+        <g clip-path="url(#flag-clip)">
+          <rect y="0" width="20" height="4.67" fill="#111827" />
+          <rect y="4.67" width="20" height="4.67" fill="#DC2626" />
+          <rect y="9.33" width="20" height="4.67" fill="#FACC15" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="233.5" font-size="13" font-weight="500" fill="#111827">Germany</text>
+      <text x="394" y="233.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">119</text>
+
+      <!-- Row 6: Singapore (98) -->
+      <rect x="16" y="251" width="82" height="30" rx="8" fill="#DCFCE7" />
+      <g transform="translate(26 259)">
+        <g clip-path="url(#flag-clip)">
+          <rect y="0" width="20" height="7" fill="#EF4444" />
+          <rect y="7" width="20" height="7" fill="#FFFFFF" />
+          <circle cx="5.2" cy="3.5" r="2.1" fill="#FFFFFF" />
+          <circle cx="6" cy="3.5" r="1.8" fill="#EF4444" />
+        </g>
+        <rect width="20" height="14" rx="2.5" stroke="#000000" stroke-opacity="0.08" stroke-width="0.6" />
+      </g>
+      <text x="54" y="270.5" font-size="13" font-weight="500" fill="#111827">Singapore</text>
+      <text x="394" y="270.5" text-anchor="end" font-size="13" font-weight="500" fill="#111827">98</text>
+    </g>
+  </g>
+
+  <!-- Soft bottom fade -->
+  <rect x="0" y="0" width="560" height="426" fill="url(#bottom-fade)" />
+</svg>

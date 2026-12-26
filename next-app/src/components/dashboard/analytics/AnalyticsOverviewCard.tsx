@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
 import { FiBarChart2, FiTrendingUp } from "react-icons/fi";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 export type ChartBucket = {
   label: string;
   fullLabel: string;
   count: number;
+  uniqueIps: number;
 };
 
 type ChartType = "line" | "bar";
@@ -19,7 +32,64 @@ type AnalyticsOverviewCardProps = {
   visitsCountInRange: number;
   activeRangeLabel: string;
   chartBuckets: ChartBucket[];
+  chartHeightClassName?: string;
 };
+
+type OverviewTooltipProps = {
+  active?: boolean;
+  payload?: Array<{ payload?: ChartBucket }>;
+};
+
+const CHART_MARGIN = { top: 10, right: 12, left: -12, bottom: 0 };
+
+const GRID_PROPS = {
+  vertical: false,
+  stroke: "#f1f5f9",
+  strokeDasharray: "3 3",
+};
+
+const X_AXIS_PROPS = {
+  dataKey: "label",
+  tickLine: false,
+  axisLine: { stroke: "#e5e7eb" },
+  tick: { fill: "#9ca3af", fontSize: 11 },
+  minTickGap: 24,
+  dy: 6,
+};
+
+function OverviewTooltip({ active, payload }: OverviewTooltipProps) {
+  const bucket = payload?.[0]?.payload;
+  if (!active || !bucket) return null;
+
+  const items = [
+    { label: "Clicks", value: bucket.count, dotClass: "bg-blue-600" },
+    { label: "Unique IPs", value: bucket.uniqueIps, dotClass: "bg-slate-500" },
+  ];
+
+  return (
+    <div className="bg-white border border-gray-200/90 rounded-xl shadow-md px-3 py-2 text-xs">
+      <p className="font-medium text-gray-900 mb-1.5">{bucket.fullLabel}</p>
+      <div className="space-y-1">
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className="flex items-center justify-between gap-5"
+          >
+            <span className="inline-flex items-center gap-1.5 text-gray-500">
+              <span
+                className={`w-2 h-2 rounded-[2px] shrink-0 ${item.dotClass}`}
+              />
+              {item.label}
+            </span>
+            <span className="font-mono font-semibold text-gray-900">
+              {item.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function AnalyticsOverviewCard({
   clicksCount,
@@ -29,110 +99,73 @@ export default function AnalyticsOverviewCard({
   visitsCountInRange,
   activeRangeLabel,
   chartBuckets,
+  chartHeightClassName = "h-[250px]",
 }: AnalyticsOverviewCardProps) {
   const [chartType, setChartType] = useState<ChartType>("line");
-  const [hoveredBucketIdx, setHoveredBucketIdx] = useState<number | null>(null);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(chartContainerRef, { once: true, amount: 0.25 });
+  const prefersReducedMotion = useReducedMotion();
+  const shouldDraw = Boolean(isInView || prefersReducedMotion);
+  const animateSeries = !prefersReducedMotion;
+  const yMax =
+    Math.ceil(Math.max(4, ...chartBuckets.map((b) => b.count)) / 4) * 4;
 
-  const chartWidth = 820;
-  const chartHeight = 260;
-  const padLeft = 36;
-  const padRight = 20;
-  const padTop = 20;
-  const padBottom = 32;
-  const plotWidth = chartWidth - padLeft - padRight;
-  const plotHeight = chartHeight - padTop - padBottom;
+  const kpis = [
+    { label: "Clicks", value: clicksCount, dotClass: "bg-blue-600" },
+    {
+      label: "Unique IPs",
+      value: uniqueVisitorCount,
+      dotClass: "bg-slate-500",
+    },
+    {
+      label: thirdMetricLabel,
+      value: thirdMetricValue,
+      dotClass: "bg-emerald-500",
+    },
+  ];
 
-  const maxBucketValue = Math.max(4, ...chartBuckets.map((b) => b.count));
-  const yStep = Math.max(1, Math.ceil(maxBucketValue / 4));
-  const yMax = yStep * 4;
-  const yTicks = [0, yStep, yStep * 2, yStep * 3, yMax];
-
-  const getPointX = (index: number) => {
-    if (chartBuckets.length <= 1) return padLeft + plotWidth / 2;
-    return padLeft + (index / (chartBuckets.length - 1)) * plotWidth;
+  const yAxisProps = {
+    allowDecimals: false,
+    domain: [0, yMax] as [number, number],
+    tickLine: false,
+    axisLine: false,
+    tick: { fill: "#9ca3af", fontSize: 11, fontFamily: "monospace" },
+    width: 44,
   };
-  const getPointY = (val: number) =>
-    padTop + plotHeight - (val / yMax) * plotHeight;
-
-  const points = chartBuckets.map((bucket, idx) => ({
-    ...bucket,
-    idx,
-    x: getPointX(idx),
-    y: getPointY(bucket.count),
-  }));
-
-  const linePath = points
-    .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
-    .join(" ");
-
-  const areaPath =
-    points.length > 0
-      ? `${linePath} L ${points[points.length - 1].x} ${
-          padTop + plotHeight
-        } L ${points[0].x} ${padTop + plotHeight} Z`
-      : "";
-
-  const labelInterval = Math.max(1, Math.ceil(chartBuckets.length / 6));
 
   return (
     <div className="bg-white border border-gray-200/80 rounded-2xl overflow-hidden">
       <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200/80 border-b border-gray-200/80">
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
-            <span className="w-2 h-2 rounded-[2px] bg-blue-500 shrink-0" />
-            <span>Clicks</span>
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="px-5 py-4">
+            <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
+              <span
+                className={`w-2 h-2 rounded-[2px] shrink-0 ${kpi.dotClass}`}
+              />
+              <span>{kpi.label}</span>
+            </div>
+            <p className="text-2xl font-semibold text-gray-950 mt-1.5 font-mono">
+              {kpi.value}
+            </p>
           </div>
-          <p className="text-2xl font-semibold text-gray-950 mt-1.5 font-mono">
-            {clicksCount}
-          </p>
-        </div>
-
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
-            <span className="w-2 h-2 rounded-[2px] bg-violet-400 shrink-0" />
-            <span>Unique IPs</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-950 mt-1.5 font-mono">
-            {uniqueVisitorCount}
-          </p>
-        </div>
-
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
-            <span className="w-2 h-2 rounded-[2px] bg-emerald-400 shrink-0" />
-            <span>{thirdMetricLabel}</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-950 mt-1.5 font-mono">
-            {thirdMetricValue}
-          </p>
-        </div>
+        ))}
       </div>
 
-      <div className="p-4 sm:p-5 relative">
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-xs text-gray-400 h-5 flex items-center">
-            {hoveredBucketIdx !== null && points[hoveredBucketIdx] ? (
-              <span className="text-gray-700 font-medium">
-                {points[hoveredBucketIdx].fullLabel}:{" "}
-                <span className="font-mono text-blue-600">
-                  {points[hoveredBucketIdx].count} clicks
-                </span>
-              </span>
-            ) : (
-              <span>
-                {visitsCountInRange === 0
-                  ? "No clicks recorded in this range"
-                  : `${visitsCountInRange} click${
-                      visitsCountInRange === 1 ? "" : "s"
-                    } in ${activeRangeLabel.toLowerCase()}`}
-              </span>
-            )}
+      <div className="p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="text-xs text-gray-400">
+            {visitsCountInRange === 0
+              ? "No clicks recorded in this range"
+              : `${visitsCountInRange} click${
+                  visitsCountInRange === 1 ? "" : "s"
+                } in ${activeRangeLabel.toLowerCase()}`}
           </div>
 
           <div className="inline-flex items-center border border-gray-200/90 rounded-lg bg-white overflow-hidden">
             <button
               type="button"
-              aria-label="Line chart"
+              aria-label="Area chart"
+              aria-pressed={chartType === "line"}
               onClick={() => setChartType("line")}
               className={`p-1.5 transition-colors cursor-pointer ${
                 chartType === "line"
@@ -145,6 +178,7 @@ export default function AnalyticsOverviewCard({
             <button
               type="button"
               aria-label="Bar chart"
+              aria-pressed={chartType === "bar"}
               onClick={() => setChartType("bar")}
               className={`p-1.5 border-l border-gray-200/90 transition-colors cursor-pointer ${
                 chartType === "bar"
@@ -157,146 +191,119 @@ export default function AnalyticsOverviewCard({
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <svg
-            viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-            className="w-full h-[240px] min-w-[540px] select-none"
-            role="img"
-            aria-label="Click activity chart"
-          >
-            <defs>
-              <linearGradient id="clicksArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-
-            {yTicks.map((tick) => {
-              const y = getPointY(tick);
-              return (
-                <g key={tick}>
-                  <line
-                    x1={padLeft}
-                    y1={y}
-                    x2={chartWidth - padRight}
-                    y2={y}
-                    stroke="#f1f5f9"
-                    strokeDasharray={tick === 0 ? undefined : "3 3"}
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={padLeft - 10}
-                    y={y + 3.5}
-                    textAnchor="end"
-                    className="fill-gray-400 text-[10px] font-mono"
-                  >
-                    {tick}
-                  </text>
-                </g>
-              );
-            })}
-
+        <div
+          ref={chartContainerRef}
+          className={`w-full min-w-0 ${chartHeightClassName}`}
+        >
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             {chartType === "line" ? (
-              <>
-                {areaPath && <path d={areaPath} fill="url(#clicksArea)" />}
-                {linePath && (
-                  <path
-                    d={linePath}
-                    fill="none"
-                    stroke="#3b82f6"
-                    strokeWidth="1.75"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                )}
-                {points.map((pt) => {
-                  const isHovered = hoveredBucketIdx === pt.idx;
-                  const showDot = pt.count > 0 || isHovered;
-                  return (
-                    <g key={pt.idx}>
-                      {isHovered && (
-                        <line
-                          x1={pt.x}
-                          y1={padTop}
-                          x2={pt.x}
-                          y2={padTop + plotHeight}
-                          stroke="#e2e8f0"
-                          strokeDasharray="3 3"
-                        />
-                      )}
-                      {showDot && (
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={isHovered ? 4.5 : 3}
-                          fill="#3b82f6"
-                          stroke="#ffffff"
-                          strokeWidth="1.5"
-                        />
-                      )}
-                      <rect
-                        x={pt.x - plotWidth / Math.max(chartBuckets.length * 2, 2)}
-                        y={padTop}
-                        width={plotWidth / Math.max(chartBuckets.length, 1)}
-                        height={plotHeight}
-                        fill="transparent"
-                        onMouseEnter={() => setHoveredBucketIdx(pt.idx)}
-                        onMouseLeave={() => setHoveredBucketIdx(null)}
-                      />
-                    </g>
-                  );
-                })}
-              </>
-            ) : (
-              points.map((pt) => {
-                const barW = Math.max(
-                  8,
-                  Math.min(28, (plotWidth / Math.max(chartBuckets.length, 1)) * 0.58)
-                );
-                const barH = Math.max(0, padTop + plotHeight - pt.y);
-                const isHovered = hoveredBucketIdx === pt.idx;
-                return (
-                  <g
-                    key={pt.idx}
-                    onMouseEnter={() => setHoveredBucketIdx(pt.idx)}
-                    onMouseLeave={() => setHoveredBucketIdx(null)}
+              <AreaChart
+                key={`area-${shouldDraw}`}
+                data={chartBuckets}
+                margin={CHART_MARGIN}
+              >
+                <defs>
+                  <linearGradient
+                    id="clicksAreaFill"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
                   >
-                    <rect
-                      x={pt.x - barW / 2}
-                      y={pt.y}
-                      width={barW}
-                      height={barH}
-                      rx="3"
-                      fill={isHovered ? "#2563eb" : "#3b82f6"}
-                      fillOpacity={pt.count === 0 ? 0.12 : 0.85}
+                    <stop offset="0%" stopColor="#2563eb" stopOpacity={0.16} />
+                    <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis {...X_AXIS_PROPS} />
+                <YAxis {...yAxisProps} />
+                <Tooltip
+                  content={<OverviewTooltip />}
+                  cursor={{ stroke: "#cbd5e1", strokeDasharray: "3 3" }}
+                />
+                {shouldDraw && (
+                  <>
+                    <Area
+                      type="linear"
+                      dataKey="count"
+                      name="Clicks"
+                      stroke="#2563eb"
+                      strokeWidth={2}
+                      fill="url(#clicksAreaFill)"
+                      activeDot={{
+                        r: 4.5,
+                        fill: "#2563eb",
+                        stroke: "#ffffff",
+                        strokeWidth: 2,
+                      }}
+                      isAnimationActive={animateSeries}
+                      animationDuration={1100}
+                      animationEasing="ease-out"
                     />
-                  </g>
-                );
-              })
+                    <Area
+                      type="linear"
+                      dataKey="uniqueIps"
+                      name="Unique IPs"
+                      stroke="#64748b"
+                      strokeWidth={1.5}
+                      strokeDasharray="4 4"
+                      fill="none"
+                      activeDot={{
+                        r: 4,
+                        fill: "#64748b",
+                        stroke: "#ffffff",
+                        strokeWidth: 1.5,
+                      }}
+                      isAnimationActive={animateSeries}
+                      animationDuration={1100}
+                      animationBegin={120}
+                      animationEasing="ease-out"
+                    />
+                  </>
+                )}
+              </AreaChart>
+            ) : (
+              <BarChart
+                key={`bar-${shouldDraw}`}
+                data={chartBuckets}
+                margin={CHART_MARGIN}
+                barGap={3}
+              >
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis {...X_AXIS_PROPS} />
+                <YAxis {...yAxisProps} />
+                <Tooltip
+                  content={<OverviewTooltip />}
+                  cursor={{ fill: "#f8fafc" }}
+                />
+                {shouldDraw && (
+                  <>
+                    <Bar
+                      dataKey="count"
+                      name="Clicks"
+                      fill="#2563eb"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={26}
+                      isAnimationActive={animateSeries}
+                      animationDuration={750}
+                      animationEasing="ease-out"
+                    />
+                    <Bar
+                      dataKey="uniqueIps"
+                      name="Unique IPs"
+                      fill="#64748b"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={26}
+                      isAnimationActive={animateSeries}
+                      animationDuration={750}
+                      animationBegin={100}
+                      animationEasing="ease-out"
+                    />
+                  </>
+                )}
+              </BarChart>
             )}
-
-            {points.map((pt, idx) => {
-              const isLast = idx === points.length - 1;
-              const isTooCloseToLast =
-                !isLast &&
-                points.length - 1 - idx <
-                  Math.max(2, Math.floor(labelInterval / 2));
-              if ((idx % labelInterval !== 0 || isTooCloseToLast) && !isLast) {
-                return null;
-              }
-              return (
-                <text
-                  key={`label-${pt.idx}`}
-                  x={pt.x}
-                  y={chartHeight - 10}
-                  textAnchor="middle"
-                  className="fill-gray-400 text-[10px]"
-                >
-                  {pt.label}
-                </text>
-              );
-            })}
-          </svg>
+          </ResponsiveContainer>
         </div>
       </div>
     </div>

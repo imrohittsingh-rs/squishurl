@@ -98,7 +98,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       <div className="relative z-10 w-full max-w-[390px] space-y-6">
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/logo.png"
+            src="/logo.svg"
             alt="SquishUrl Logo"
             width={48}
             height={48}

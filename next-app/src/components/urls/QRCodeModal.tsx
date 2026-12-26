@@ -14,7 +14,7 @@ type QRCodeModalProps = {
   onClose: () => void;
 };
 
-const PRESET_COLORS = [
+export const QR_PRESET_COLORS = [
   "#000000",
   "#1d4ed8",
   "#059669",
@@ -107,7 +107,7 @@ export default function QRCodeModal({
         finalizeDownload(canvas);
       };
       logoImage.onerror = () => finalizeDownload(canvas);
-      logoImage.src = "/logo.png";
+      logoImage.src = "/logo.svg";
     };
     qrImage.src = blobURL;
   };
@@ -198,7 +198,7 @@ export default function QRCodeModal({
               imageSettings={
                 showLogo
                   ? {
-                      src: "/logo.png",
+                      src: "/logo.svg",
                       height: 36,
                       width: 36,
                       excavate: true,
@@ -219,7 +219,7 @@ export default function QRCodeModal({
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              {PRESET_COLORS.map((color) => {
+              {QR_PRESET_COLORS.map((color) => {
                 const selected = qrColor.toLowerCase() === color;
                 return (
                   <button

@@ -4,6 +4,10 @@ import { useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  DROPDOWN_PANEL_MOTION,
+  dropdownItemMotion,
+} from "@/lib/dropdownMotion";
 import { AnimatePresence, motion } from "motion/react";
 import { authClient } from "@/lib/auth-client";
 import { RxHamburgerMenu } from "react-icons/rx";
@@ -55,7 +59,7 @@ export default function Navbar() {
             className="flex items-center gap-2 text-lg font-medium tracking-tight text-gray-950 shrink-0 justify-self-start"
           >
             <Image
-              src="/logo.png"
+              src="/logo.svg"
               alt="SquishUrl Logo"
               width={32}
               height={32}
@@ -127,35 +131,41 @@ export default function Navbar() {
         <AnimatePresence>
           {isOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-              className="md:hidden mt-3.5 pt-3.5 border-t border-gray-100 flex flex-col gap-3.5"
+              {...DROPDOWN_PANEL_MOTION}
+              className="md:hidden mt-3.5 pt-3.5 border-t border-gray-100 flex flex-col gap-3.5 overflow-hidden"
             >
-              <Link
-                href="/#features"
-                onClick={handleFeaturesClick}
-                className={mobileNavLinkClass("/features")}
-              >
-                Features
-              </Link>
-              <Link
-                href="/#features"
-                onClick={handleFeaturesClick}
-                className={mobileNavLinkClass("/free-tools")}
-              >
-                Free Tools
-              </Link>
-              <Link
-                href="/about"
-                onClick={() => setIsOpen(false)}
-                className={mobileNavLinkClass("/about")}
-              >
-                About us
-              </Link>
+              <motion.div {...dropdownItemMotion(0)}>
+                <Link
+                  href="/#features"
+                  onClick={handleFeaturesClick}
+                  className={mobileNavLinkClass("/features")}
+                >
+                  Features
+                </Link>
+              </motion.div>
+              <motion.div {...dropdownItemMotion(1)}>
+                <Link
+                  href="/#features"
+                  onClick={handleFeaturesClick}
+                  className={mobileNavLinkClass("/free-tools")}
+                >
+                  Free Tools
+                </Link>
+              </motion.div>
+              <motion.div {...dropdownItemMotion(2)}>
+                <Link
+                  href="/about"
+                  onClick={() => setIsOpen(false)}
+                  className={mobileNavLinkClass("/about")}
+                >
+                  About us
+                </Link>
+              </motion.div>
 
-              <div className="border-t border-gray-100 pt-3.5 flex flex-col gap-3">
+              <motion.div
+                {...dropdownItemMotion(3)}
+                className="border-t border-gray-100 pt-3.5 flex flex-col gap-3"
+              >
                 {user ? (
                   <Button
                     href="/dashboard"
@@ -188,7 +198,7 @@ export default function Navbar() {
                     </Button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>

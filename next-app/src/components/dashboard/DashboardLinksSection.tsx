@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { FaPlus, FaSliders } from "react-icons/fa6";
 import { PiLinkLight } from "react-icons/pi";
 import { FiSearch } from "react-icons/fi";
 import Button from "@/components/ui/button";
 import UrlCard from "@/components/urls/UrlCard";
 import Loader from "@/components/ui/Loader";
+import {
+  DROPDOWN_PANEL_MOTION,
+  dropdownItemMotion,
+} from "@/lib/dropdownMotion";
 import type { DashboardUser, ShortUrlItem } from "@/types/url";
 
 export type SortOption = "newest" | "oldest" | "clicks_desc" | "clicks_asc";
@@ -44,6 +49,30 @@ export default function DashboardLinksSection({
 }: DashboardLinksSectionProps) {
   const [page, setPage] = useState(1);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const displayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!displayOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        displayRef.current &&
+        !displayRef.current.contains(event.target as Node)
+      ) {
+        setDisplayOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDisplayOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [displayOpen]);
 
   const totalCount = urls.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -82,7 +111,7 @@ export default function DashboardLinksSection({
               />
             </div>
 
-            <div className="relative">
+            <div ref={displayRef} className="relative">
               <button
                 type="button"
                 onClick={() => setDisplayOpen((prev) => !prev)}
@@ -92,33 +121,39 @@ export default function DashboardLinksSection({
                 Display
               </button>
 
-              {displayOpen && (
-                <div className="absolute left-0 mt-2 w-48 bg-white border border-gray-200/85 rounded-xl shadow-lg p-1.5 z-20">
-                  {[
-                    { value: "newest", label: "Date: Newest" },
-                    { value: "oldest", label: "Date: Oldest" },
-                    { value: "clicks_desc", label: "Clicks: High to Low" },
-                    { value: "clicks_asc", label: "Clicks: Low to High" },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => {
-                        onSortChange(opt.value as SortOption);
-                        setPage(1);
-                        setDisplayOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
-                        sortBy === opt.value
-                          ? "bg-gray-100 text-gray-950 font-medium"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-950"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {displayOpen && (
+                  <motion.div
+                    {...DROPDOWN_PANEL_MOTION}
+                    className="absolute left-0 mt-2 w-48 bg-white border border-gray-200/85 rounded-xl shadow-lg p-1.5 z-20 overflow-hidden"
+                  >
+                    {[
+                      { value: "newest", label: "Date: Newest" },
+                      { value: "oldest", label: "Date: Oldest" },
+                      { value: "clicks_desc", label: "Clicks: High to Low" },
+                      { value: "clicks_asc", label: "Clicks: Low to High" },
+                    ].map((opt, idx) => (
+                      <motion.button
+                        key={opt.value}
+                        type="button"
+                        {...dropdownItemMotion(idx)}
+                        onClick={() => {
+                          onSortChange(opt.value as SortOption);
+                          setPage(1);
+                          setDisplayOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                          sortBy === opt.value
+                            ? "bg-gray-100 text-gray-950 font-medium"
+                            : "text-gray-600 hover:bg-gray-50 hover:text-gray-950"
+                        }`}
+                      >
+                        {opt.label}
+                      </motion.button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 

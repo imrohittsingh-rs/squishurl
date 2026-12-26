@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FaChevronDown, FaQrcode, FaUserClock } from "react-icons/fa6";
 import {
   FeatureNavRow,
   type FeatureNavItem,
 } from "@/components/ui/NavbarFeaturesMenu";
+import {
+  DROPDOWN_PANEL_MOTION,
+  dropdownItemMotion,
+} from "@/lib/dropdownMotion";
 
 const FREE_TOOLS: FeatureNavItem[] = [
   {
@@ -31,24 +34,74 @@ type NavbarFreeToolsMenuProps = {
 export default function NavbarFreeToolsMenu({
   onNavigateTools,
 }: NavbarFreeToolsMenuProps) {
-  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hoverDismissed, setHoverDismissed] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const open = pinned || (hovered && !hoverDismissed);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: globalThis.MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setPinned(false);
+        setHovered(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPinned(false);
+        setHovered(false);
+        setHoverDismissed(true);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const handleToggleClick = () => {
+    if (open) {
+      setPinned(false);
+      setHoverDismissed(true);
+    } else {
+      setPinned(true);
+      setHoverDismissed(false);
+    }
+  };
 
   const handleItemClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    setOpen(false);
+    setPinned(false);
+    setHovered(false);
     onNavigateTools(e);
   };
 
   return (
     <div
+      ref={containerRef}
       className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => {
+        setHovered(true);
+        setHoverDismissed(false);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+        setHoverDismissed(false);
+      }}
     >
-      <Link
-        href="/#features"
-        onClick={handleItemClick}
+      <button
+        type="button"
+        onClick={handleToggleClick}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
+        aria-haspopup="true"
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer ${
           open
             ? "bg-gray-100 text-gray-950"
             : "text-gray-600 hover:text-gray-950 hover:bg-gray-100/60"
@@ -61,24 +114,19 @@ export default function NavbarFreeToolsMenu({
             open ? "rotate-180 text-gray-900" : "text-gray-400"
           }`}
         />
-      </Link>
+      </button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.985 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            {...DROPDOWN_PANEL_MOTION}
             className="absolute left-1/2 -translate-x-1/2 top-full pt-2.5 z-50"
           >
-            <div className="w-[340px] max-w-[calc(100vw-2rem)] bg-white border border-gray-200/85 rounded-2xl shadow-[0_14px_38px_rgba(17,24,39,0.1)] p-2.5 flex flex-col gap-1">
-              {FREE_TOOLS.map((item) => (
-                <FeatureNavRow
-                  key={item.title}
-                  item={item}
-                  onClick={handleItemClick}
-                />
+            <div className="w-[340px] max-w-[calc(100vw-2rem)] bg-white border border-gray-200/85 rounded-2xl shadow-[0_14px_38px_rgba(17,24,39,0.1)] p-2.5 flex flex-col gap-1 overflow-hidden">
+              {FREE_TOOLS.map((item, idx) => (
+                <motion.div key={item.title} {...dropdownItemMotion(idx)}>
+                  <FeatureNavRow item={item} onClick={handleItemClick} />
+                </motion.div>
               ))}
             </div>
           </motion.div>

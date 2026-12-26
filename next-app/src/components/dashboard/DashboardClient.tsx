@@ -41,6 +41,21 @@ export default function DashboardClient({
     () => "http://localhost:3000",
   );
 
+  const handleSelectTab = (tab: DashboardTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === "links") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", tab);
+    }
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`
+    );
+  };
+
   useEffect(() => {
     let active = true;
     const fetchUrls = async () => {
@@ -98,14 +113,6 @@ export default function DashboardClient({
   );
   const averageClicks =
     totalLinks > 0 ? (totalClicks / totalLinks).toFixed(1) : "0.0";
-  const mostPopular = useMemo(
-    () =>
-      [...urls].sort(
-        (a, b) =>
-          (b.visitedHistory?.length || 0) - (a.visitedHistory?.length || 0),
-      )[0],
-    [urls],
-  );
 
   const filteredUrls = useMemo(() => {
     const query = searchTerm.toLowerCase();
@@ -160,7 +167,7 @@ export default function DashboardClient({
       <DashboardSidebar
         user={user}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onOpenCreate={() => setCreateModalOpen(true)}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -192,7 +199,6 @@ export default function DashboardClient({
               totalLinks={totalLinks}
               totalClicks={totalClicks}
               averageClicks={averageClicks}
-              mostPopular={mostPopular}
               onViewAnalytics={setActiveAnalyticsUrl}
             />
           )}
@@ -213,7 +219,7 @@ export default function DashboardClient({
         onClose={() => setCreateModalOpen(false)}
         onCreated={(newItem) => {
           setUrls((prev) => [newItem, ...prev]);
-          setActiveTab("links");
+          handleSelectTab("links");
         }}
       />
 

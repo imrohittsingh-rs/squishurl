@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   title: "SquishURL - Modern URL Shortener & Analytics Platform",
   description: "Simplify Links Like Magic! Modern URL Shortener & Analytics Platform.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    shortcut: "/logo.svg",
   },
 };
 

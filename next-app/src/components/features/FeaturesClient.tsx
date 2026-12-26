@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import {
   FaArrowRight,
   FaCheck,
-  FaChrome,
   FaCopy,
-  FaEdge,
   FaGithub,
   FaGlobe,
-  FaLinkedin,
   FaPen,
-  FaRegClock,
-  FaSafari,
   FaTrash,
 } from "react-icons/fa6";
 import { PiLinkLight } from "react-icons/pi";
@@ -24,22 +19,8 @@ import { HiOutlineCursorClick } from "react-icons/hi";
 import Button from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import FeatureCard from "@/components/features/FeatureCard";
-
-function Digit({ char }: { char: string }) {
-  return (
-    <div className="w-4 h-8 overflow-hidden relative flex items-center justify-center font-mono">
-      <motion.span
-        key={char}
-        initial={{ y: 14, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="absolute text-2xl font-medium text-gray-900"
-      >
-        {char}
-      </motion.span>
-    </div>
-  );
-}
+import AnalyticsPreviewChart from "@/components/features/AnalyticsPreviewChart";
+import QRFeaturePreview from "@/components/features/QRFeaturePreview";
 
 const CORE_FEATURES = [
   {
@@ -47,14 +28,14 @@ const CORE_FEATURES = [
     description: "Create short, memorable links for easy sharing.",
   },
   {
-    title: "Analytics Dashboard",
+    title: "Geo Insights",
     description:
-      "Track clicks, traffic sources and visit history.",
+      "Country, city, and browser breakdown across every link.",
   },
   {
-    title: "Temporary Guest Link",
+    title: "QR Codes",
     description:
-      "Guests can create one temporary link that expires automatically.",
+      "Generate, customize, and download on-brand QR codes for every short link.",
   },
   {
     title: "Manage Links Easily",
@@ -111,30 +92,6 @@ const INITIAL_LINKS = [
   },
 ];
 
-const INITIAL_VISITS = [
-  {
-    timeLabel: "02:02 PM",
-    source: "GitHub",
-    sourceIcon: <FaGithub className="text-gray-700 shrink-0" size={13} />,
-    browser: "Chrome",
-    browserIcon: <FaChrome className="text-blue-500 shrink-0" size={13} />,
-  },
-  {
-    timeLabel: "01:55 PM",
-    source: "LinkedIn",
-    sourceIcon: <FaLinkedin className="text-[#0a66c2] shrink-0" size={13} />,
-    browser: "Edge",
-    browserIcon: <FaEdge className="text-cyan-500 shrink-0" size={13} />,
-  },
-  {
-    timeLabel: "01:10 PM",
-    source: "Direct",
-    sourceIcon: <FaGlobe className="text-gray-400 shrink-0" size={13} />,
-    browser: "Safari",
-    browserIcon: <FaSafari className="text-blue-600 shrink-0" size={13} />,
-  },
-];
-
 type FeaturesClientProps = {
   embedded?: boolean;
 };
@@ -145,37 +102,6 @@ export default function FeaturesClient({
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const HeadingTag = embedded ? "h2" : "h1";
-
-  const [liveClicks, setLiveClicks] = useState(369);
-  const [visits, setVisits] = useState(INITIAL_VISITS);
-  const [timeLeft, setTimeLeft] = useState(899);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLiveClicks((prev) => prev + 3);
-      setVisits((prev) => {
-        const rotated = [...prev];
-        const last = rotated.pop();
-        if (!last) return prev;
-        rotated.unshift(last);
-        return rotated;
-      });
-    }, 3800);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev <= 1 ? 899 : prev - 1));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}m ${String(s).padStart(2, "0")}s`;
-  };
 
   return (
     <div
@@ -255,139 +181,28 @@ export default function FeaturesClient({
           </div>
         </FeatureCard>
 
-        {/* Cell 2: Analytics Dashboard */}
+        {/* Cell 2: Geo Insights */}
         <FeatureCard
           {...CORE_FEATURES[1]}
           className="border-b border-gray-200/80"
         >
-          <div className="bg-gray-50/70 border border-gray-200/60 rounded-2xl p-4 flex flex-col gap-3 w-full">
-            <div className="flex justify-between items-start w-full border-b border-gray-200/60 pb-2.5">
-              <div className="min-w-0">
-                <span className="text-sm font-medium text-gray-900 block">
-                  squishurl.in/resume
-                </span>
-                <span className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
-                  <BsArrowReturnRight
-                    className="text-gray-600 shrink-0"
-                    size={10}
-                  />
-                  <span className="truncate max-w-[180px]">
-                    imrohittsingh.vercel.app
-                  </span>
-                </span>
-              </div>
-
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-gray-200/80 text-gray-600 shrink-0 uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                Live
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center min-h-0 w-full">
-              <div className="w-full sm:w-24 bg-white border border-gray-200/70 py-2 px-1 rounded-xl text-center shrink-0 flex flex-col justify-center overflow-hidden h-[66px] shadow-2xs">
-                <span className="text-[9px] text-gray-400 font-medium uppercase tracking-wider block">
-                  Total Clicks
-                </span>
-                <div className="h-8 overflow-hidden flex items-center justify-center mt-0.5">
-                  {String(liveClicks)
-                    .split("")
-                    .map((char, idx) => (
-                      <Digit key={idx} char={char} />
-                    ))}
-                </div>
-              </div>
-
-              <div className="flex-1 bg-white border border-gray-200/70 rounded-xl overflow-hidden min-h-0 w-full">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-gray-50 text-gray-400 font-medium">
-                    <tr className="border-b border-gray-200/60">
-                      <th className="px-2.5 py-1.5">Time</th>
-                      <th className="px-2.5 py-1.5">Source</th>
-                      <th className="px-2.5 py-1.5">Browser</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 text-gray-600 font-medium">
-                    {visits.map((visit, index) => (
-                      <motion.tr
-                        key={visit.source}
-                        layout
-                        transition={{
-                          type: "spring",
-                          stiffness: 300,
-                          damping: 25,
-                        }}
-                        className={index % 2 ? "" : "bg-gray-50/60"}
-                      >
-                        <td className="px-2.5 py-2 whitespace-nowrap text-[11px] font-mono">
-                          {visit.timeLabel}
-                        </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap">
-                          <span className="flex items-center gap-1.5 text-gray-800 font-medium">
-                            {visit.sourceIcon}
-                            {visit.source}
-                          </span>
-                        </td>
-                        <td className="px-2.5 py-2 whitespace-nowrap">
-                          <span className="flex items-center gap-1.5 text-gray-700">
-                            {visit.browserIcon}
-                            {visit.browser}
-                          </span>
-                        </td>
-                      </motion.tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div className="w-full flex items-center justify-center">
+            <Image
+              src="/geo-insights.svg"
+              alt="Country, city, and browser breakdown cards"
+              width={560}
+              height={426}
+              className="w-full max-w-[440px] h-auto select-none pointer-events-none"
+            />
           </div>
         </FeatureCard>
 
-        {/* Cell 3: Temporary Guest Link */}
+        {/* Cell 3: QR Codes */}
         <FeatureCard
           {...CORE_FEATURES[2]}
           className="border-b md:border-b-0 border-gray-200/80 md:border-r"
         >
-          <div className="bg-gray-50/70 border border-gray-200/60 rounded-2xl p-4 flex flex-col gap-3 w-full">
-            <div className="flex justify-between items-center w-full border-b border-gray-200/60 pb-2">
-              <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">
-                Guest Link
-              </span>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 shrink-0 uppercase tracking-wider">
-                Expires Soon
-              </span>
-            </div>
-
-            <div className="bg-white border border-gray-200/70 rounded-xl p-3.5 shadow-2xs flex flex-col gap-3">
-              <div className="min-w-0">
-                <span className="text-sm font-medium text-gray-900 block">
-                  squishurl.in/guest-abc
-                </span>
-                <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
-                  <BsArrowReturnRight
-                    className="text-gray-600 shrink-0"
-                    size={10}
-                  />
-                  <span className="truncate max-w-[180px]">
-                    guest.vercel.app
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-orange-200/70 bg-orange-50/60 text-xs font-medium text-orange-600 font-mono">
-                <FaRegClock className="shrink-0" size={12} />
-                <span>Expires in {formatTime(timeLeft)}</span>
-              </div>
-
-              <div className="flex gap-2">
-                <span className="flex-1 text-center py-1 rounded-lg border border-amber-200/80 bg-amber-50/60 text-amber-700 text-[11px] font-medium uppercase tracking-wider">
-                  Guest Only
-                </span>
-                <span className="flex-1 text-center py-1 rounded-lg border border-emerald-200/80 bg-emerald-50/60 text-emerald-700 text-[11px] font-medium uppercase tracking-wider">
-                  1 Active Link
-                </span>
-              </div>
-            </div>
-          </div>
+          <QRFeaturePreview />
         </FeatureCard>
 
         {/* Cell 4: Manage Links Easily */}
@@ -422,6 +237,8 @@ export default function FeaturesClient({
           </div>
         </FeatureCard>
       </div>
+
+      {embedded && <AnalyticsPreviewChart />}
 
       {/* Bottom CTA */}
       <div className="mt-16 text-center bg-white border border-gray-200/80 p-8 md:p-12 rounded-2xl">

@@ -5,6 +5,10 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { FaChevronUp, FaUser } from "react-icons/fa6";
 import LogoutButton from "@/components/auth/LogoutButton";
+import {
+  DROPDOWN_PANEL_UP_MOTION,
+  dropdownItemMotion,
+} from "@/lib/dropdownMotion";
 import type { DashboardUser } from "@/types/url";
 
 type SidebarProfileProps = {
@@ -36,15 +40,13 @@ export default function SidebarProfile({
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.985 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            {...DROPDOWN_PANEL_UP_MOTION}
             className="absolute bottom-full left-0 right-0 pb-2 z-20"
           >
-            <div className="bg-white border border-gray-200/80 rounded-xl shadow-lg p-2 space-y-1.5">
-              <button
+            <div className="bg-white border border-gray-200/80 rounded-xl shadow-lg p-2 space-y-1.5 overflow-hidden">
+              <motion.button
                 type="button"
+                {...dropdownItemMotion(0)}
                 onClick={() => {
                   setMenuOpen(false);
                   onSelectProfile();
@@ -53,17 +55,19 @@ export default function SidebarProfile({
               >
                 <FaUser size={11} className="text-gray-500" />
                 Account Profile
-              </button>
-              <LogoutButton
-                size="sm"
-                fullWidth
-                className="rounded-lg text-xs py-1.5"
-                onConfirmOpenChange={(open) => {
-                  setConfirmOpen(open);
-                  if (!open) setMenuOpen(false);
-                }}
-                onSuccess={() => setMenuOpen(false)}
-              />
+              </motion.button>
+              <motion.div {...dropdownItemMotion(1)}>
+                <LogoutButton
+                  size="sm"
+                  fullWidth
+                  className="rounded-lg text-xs py-1.5"
+                  onConfirmOpenChange={(open) => {
+                    setConfirmOpen(open);
+                    if (!open) setMenuOpen(false);
+                  }}
+                  onSuccess={() => setMenuOpen(false)}
+                />
+              </motion.div>
             </div>
           </motion.div>
         )}

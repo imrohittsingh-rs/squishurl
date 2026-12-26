@@ -2,7 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { motion } from "motion/react";
-import { FaBolt, FaGlobe, FaStar } from "react-icons/fa6";
+import { FaBolt, FaGlobe } from "react-icons/fa6";
 import Button from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -19,7 +19,7 @@ export default function Hero() {
     : { href: "/#features", label: "Explore Features" };
 
   const handleExploreFeaturesClick = (
-    e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>
+    e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
   ) => {
     if (user) return;
     e.preventDefault();
@@ -27,30 +27,21 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative w-full max-w-400 mx-auto overflow-hidden py-14 sm:py-16 md:py-20 text-center px-4">
+    <section className="relative w-full max-w-500 mx-auto overflow-hidden py-14 sm:py-16 md:py-20 text-center px-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-t-3xl border-t border-x border-gray-200/75 bg-cover bg-center bg-no-repeat mask-[linear-gradient(to_bottom,black_66%,transparent_100%)]"
-        style={{ backgroundImage: 'url("/image-grid.svg")' }}
+        style={{ backgroundImage: 'url("/hero-bg.svg")' }}
       />
       <div className="max-w-4xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-gray-200/80 text-gray-700 text-xs font-medium mb-6 shadow-2xs pointer-events-none select-none"
-        >
-          <FaStar className="text-gray-500" size={12} />
-          Your Smart URL Manager
-        </motion.div>
-
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12, ease: "easeOut" }}
           className="text-4xl sm:text-5xl md:text-[3.5rem] font-medium text-gray-950 tracking-tight leading-[1.12] mb-5"
         >
-          Long URLs?<br />
+          Long URLs?
+          <br />
           <span className="bg-linear-to-r from-gray-950 via-gray-800 to-gray-950 bg-clip-text text-transparent">
             Not Anymore.
           </span>

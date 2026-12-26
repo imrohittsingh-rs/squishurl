@@ -8,10 +8,100 @@ import AnalyticsToolbar, {
 import AnalyticsOverviewCard, {
   type ChartBucket,
 } from "@/components/dashboard/analytics/AnalyticsOverviewCard";
-import AnalyticsBreakdownGrid, {
+import AnalyticsBreakdownGrid from "@/components/dashboard/analytics/AnalyticsBreakdownGrid";
+import {
+  matchesAnalyticsFilters,
+  stripProtocol,
+  type AnalyticsFilters,
+  type FilterKey,
   type FlattenedVisit,
-} from "@/components/dashboard/analytics/AnalyticsBreakdownGrid";
+} from "@/components/dashboard/analytics/analyticsFilters";
 import type { ShortUrlItem } from "@/types/url";
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+function buildChartBuckets(
+  visits: FlattenedVisit[],
+  timeRange: TimeRange,
+  referenceNow: number
+): ChartBucket[] {
+  const buckets: ChartBucket[] = [];
+  const bucketIps: Set<string>[] = [];
+
+  if (timeRange === "24h") {
+    const startHour = new Date(referenceNow);
+    startHour.setMinutes(0, 0, 0);
+    startHour.setHours(startHour.getHours() - 23);
+
+    for (let i = 0; i < 24; i++) {
+      const slot = new Date(startHour.getTime() + i * HOUR_MS);
+      const label = slot.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      buckets.push({ label, fullLabel: label, count: 0, uniqueIps: 0 });
+      bucketIps.push(new Set<string>());
+    }
+
+    for (const v of visits) {
+      const idx = Math.floor((v.timestampMs - startHour.getTime()) / HOUR_MS);
+      if (idx >= 0 && idx < 24) {
+        buckets[idx].count += 1;
+        if (v.ip) bucketIps[idx].add(v.ip);
+      }
+    }
+  } else {
+    const days =
+      timeRange === "7d"
+        ? 7
+        : timeRange === "30d"
+          ? 30
+          : visits.length === 0
+            ? 7
+            : Math.min(
+                Math.max(
+                  Math.ceil((referenceNow - visits[0].timestampMs) / DAY_MS) + 1,
+                  7
+                ),
+                30
+              );
+
+    const startDay = new Date(referenceNow);
+    startDay.setHours(0, 0, 0, 0);
+    startDay.setDate(startDay.getDate() - (days - 1));
+
+    for (let i = 0; i < days; i++) {
+      const day = new Date(startDay.getTime() + i * DAY_MS);
+      buckets.push({
+        label: day.toLocaleDateString([], { month: "short", day: "numeric" }),
+        fullLabel: day.toLocaleDateString([], {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        }),
+        count: 0,
+        uniqueIps: 0,
+      });
+      bucketIps.push(new Set<string>());
+    }
+
+    for (const v of visits) {
+      const vDay = new Date(v.timestampMs);
+      vDay.setHours(0, 0, 0, 0);
+      const idx = Math.round((vDay.getTime() - startDay.getTime()) / DAY_MS);
+      if (idx >= 0 && idx < buckets.length) {
+        buckets[idx].count += 1;
+        if (v.ip) bucketIps[idx].add(v.ip);
+      }
+    }
+  }
+
+  return buckets.map((bucket, idx) => ({
+    ...bucket,
+    uniqueIps: bucketIps[idx].size,
+  }));
+}
 
 type DashboardAnalyticsSectionProps = {
   urls: ShortUrlItem[];
@@ -19,7 +109,6 @@ type DashboardAnalyticsSectionProps = {
   totalLinks: number;
   totalClicks: number;
   averageClicks: string;
-  mostPopular?: ShortUrlItem;
   onViewAnalytics: (url: ShortUrlItem) => void;
 };
 
@@ -31,30 +120,46 @@ export default function DashboardAnalyticsSection({
   averageClicks,
   onViewAnalytics,
 }: DashboardAnalyticsSectionProps) {
-  const [selectedLinkId, setSelectedLinkId] = useState<string>("all");
+  const [filters, setFilters] = useState<AnalyticsFilters>({});
   const [timeRange, setTimeRange] = useState<TimeRange>("all");
   const [referenceNow] = useState(() => Date.now());
 
-  const cleanBase = baseUrl.replace(/^https?:\/\//, "");
+  const cleanBase = stripProtocol(baseUrl);
+  const hasActiveFilters = Object.values(filters).some(Boolean);
+
+  const handleSetFilter = (key: FilterKey, value?: string) => {
+    setFilters((prev) => {
+      if (!value) {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      return { ...prev, [key]: value };
+    });
+  };
 
   const scopedUrls = useMemo(
     () =>
-      selectedLinkId === "all"
-        ? urls
-        : urls.filter((item) => item._id === selectedLinkId),
-    [urls, selectedLinkId]
+      urls.filter((item) => {
+        if (filters.link && item._id !== filters.link) return false;
+        if (filters.destination && item.redirectUrl !== filters.destination) {
+          return false;
+        }
+        return true;
+      }),
+    [urls, filters.link, filters.destination]
   );
 
   const rangeCutoffMs = useMemo(() => {
-    if (timeRange === "24h") return referenceNow - 24 * 60 * 60 * 1000;
-    if (timeRange === "7d") return referenceNow - 7 * 24 * 60 * 60 * 1000;
-    if (timeRange === "30d") return referenceNow - 30 * 24 * 60 * 60 * 1000;
+    if (timeRange === "24h") return referenceNow - DAY_MS;
+    if (timeRange === "7d") return referenceNow - 7 * DAY_MS;
+    if (timeRange === "30d") return referenceNow - 30 * DAY_MS;
     return 0;
   }, [timeRange, referenceNow]);
 
-  const filteredVisits = useMemo<FlattenedVisit[]>(() => {
+  const visitsInRange = useMemo<FlattenedVisit[]>(() => {
     const visits: FlattenedVisit[] = [];
-    for (const urlItem of scopedUrls) {
+    for (const urlItem of urls) {
       for (const visit of urlItem.visitedHistory || []) {
         const ts = new Date(visit.timestamp).getTime();
         if (Number.isNaN(ts)) continue;
@@ -63,83 +168,18 @@ export default function DashboardAnalyticsSection({
       }
     }
     return visits.sort((a, b) => a.timestampMs - b.timestampMs);
-  }, [scopedUrls, rangeCutoffMs]);
+  }, [urls, rangeCutoffMs]);
 
-  const chartBuckets = useMemo<ChartBucket[]>(() => {
-    const buckets: ChartBucket[] = [];
+  const filteredVisits = useMemo<FlattenedVisit[]>(
+    () =>
+      visitsInRange.filter((visit) => matchesAnalyticsFilters(visit, filters)),
+    [visitsInRange, filters]
+  );
 
-    if (timeRange === "24h") {
-      const startHour = new Date(referenceNow);
-      startHour.setMinutes(0, 0, 0);
-      startHour.setHours(startHour.getHours() - 23);
-
-      for (let i = 0; i < 24; i++) {
-        const slot = new Date(startHour.getTime() + i * 60 * 60 * 1000);
-        const label = slot.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-        });
-        buckets.push({ label, fullLabel: label, count: 0 });
-      }
-
-      for (const v of filteredVisits) {
-        const diffHours = Math.floor(
-          (v.timestampMs - startHour.getTime()) / (60 * 60 * 1000)
-        );
-        if (diffHours >= 0 && diffHours < 24) {
-          buckets[diffHours].count += 1;
-        }
-      }
-      return buckets;
-    }
-
-    const days =
-      timeRange === "7d"
-        ? 7
-        : timeRange === "30d"
-          ? 30
-          : (() => {
-              if (filteredVisits.length === 0) return 7;
-              const earliest = filteredVisits[0].timestampMs;
-              const spanDays =
-                Math.ceil((referenceNow - earliest) / (24 * 60 * 60 * 1000)) + 1;
-              return Math.min(Math.max(spanDays, 7), 30);
-            })();
-
-    const startDay = new Date(referenceNow);
-    startDay.setHours(0, 0, 0, 0);
-    startDay.setDate(startDay.getDate() - (days - 1));
-
-    for (let i = 0; i < days; i++) {
-      const d = new Date(startDay.getTime() + i * 24 * 60 * 60 * 1000);
-      const shortLabel = d.toLocaleDateString([], {
-        month: "short",
-        day: "numeric",
-      });
-      buckets.push({
-        label: shortLabel,
-        fullLabel: d.toLocaleDateString([], {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        }),
-        count: 0,
-      });
-    }
-
-    for (const v of filteredVisits) {
-      const vDay = new Date(v.timestampMs);
-      vDay.setHours(0, 0, 0, 0);
-      const idx = Math.round(
-        (vDay.getTime() - startDay.getTime()) / (24 * 60 * 60 * 1000)
-      );
-      if (idx >= 0 && idx < buckets.length) {
-        buckets[idx].count += 1;
-      }
-    }
-
-    return buckets;
-  }, [filteredVisits, timeRange, referenceNow]);
+  const chartBuckets = useMemo(
+    () => buildChartBuckets(filteredVisits, timeRange, referenceNow),
+    [filteredVisits, timeRange, referenceNow]
+  );
 
   const uniqueVisitorCount = useMemo(() => {
     const ips = new Set<string>();
@@ -189,7 +229,7 @@ export default function DashboardAnalyticsSection({
     "All time";
 
   const clicksCount =
-    selectedLinkId === "all" && timeRange === "all"
+    !hasActiveFilters && timeRange === "all"
       ? totalClicks
       : filteredVisits.length;
 
@@ -197,14 +237,15 @@ export default function DashboardAnalyticsSection({
     <div className="space-y-4">
       <AnalyticsToolbar
         urls={urls}
+        visitsInRange={visitsInRange}
         cleanBase={cleanBase}
-        selectedLinkId={selectedLinkId}
-        onSelectLink={setSelectedLinkId}
+        filters={filters}
+        onSetFilter={handleSetFilter}
         timeRange={timeRange}
         onSelectTimeRange={setTimeRange}
         onExportCsv={handleExportCsv}
         onResetFilters={() => {
-          setSelectedLinkId("all");
+          setFilters({});
           setTimeRange("all");
         }}
       />
@@ -213,9 +254,9 @@ export default function DashboardAnalyticsSection({
         clicksCount={clicksCount}
         uniqueVisitorCount={uniqueVisitorCount}
         thirdMetricLabel={
-          selectedLinkId === "all" ? "Avg Clicks / Link" : "Tracked Links"
+          !hasActiveFilters ? "Avg Clicks / Link" : "Tracked Links"
         }
-        thirdMetricValue={selectedLinkId === "all" ? averageClicks : totalLinks}
+        thirdMetricValue={!hasActiveFilters ? averageClicks : totalLinks}
         visitsCountInRange={filteredVisits.length}
         activeRangeLabel={activeRangeLabel}
         chartBuckets={chartBuckets}

@@ -106,7 +106,7 @@ export default function DashboardSidebar({
             className="flex items-center gap-2 text-base font-medium tracking-tight text-gray-950"
           >
             <Image
-              src="/logo.png"
+              src="/logo.svg"
               alt="SquishURL Logo"
               width={28}
               height={28}
