@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { authClient } from "@/lib/auth-client";
-import { FaBars } from "react-icons/fa6";
+import { RxHamburgerMenu } from "react-icons/rx";
 import { IoIosClose } from "react-icons/io";
 import Button from "@/components/ui/button";
 import NavbarFeaturesMenu from "@/components/ui/NavbarFeaturesMenu";
@@ -113,9 +113,13 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
-              className="text-gray-700 hover:text-gray-950 focus:outline-none p-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="text-gray-700 hover:text-gray-950 cursor-pointer"
             >
-              {isOpen ? <IoIosClose size={22} /> : <FaBars size={18} />}
+              {isOpen ? (
+                <IoIosClose size={22} />
+              ) : (
+                <RxHamburgerMenu size={18} />
+              )}
             </button>
           </div>
         </div>

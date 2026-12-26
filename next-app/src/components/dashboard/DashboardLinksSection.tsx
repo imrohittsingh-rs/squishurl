@@ -55,8 +55,8 @@ export default function DashboardLinksSection({
   const rangeEnd = Math.min(startIndex + PAGE_SIZE, totalCount);
 
   return (
-    <div className="flex flex-col flex-1 justify-between">
-      <div>
+    <div className="flex flex-col flex-1 min-w-0 justify-between">
+      <div className="min-w-0">
         <div className="mb-6">
           <h1 className="text-xl font-medium text-gray-950 tracking-tight">
             Links
@@ -136,7 +136,7 @@ export default function DashboardLinksSection({
           </div>
         </div>
 
-        <div className="border border-gray-200/80 rounded-2xl p-4 sm:p-5 bg-white min-h-[420px] flex flex-col">
+        <div className="border border-gray-200/80 rounded-2xl p-4 sm:p-5 bg-white min-h-[420px] flex flex-col min-w-0">
           {loading ? (
             <Loader />
           ) : visibleUrls.length > 0 ? (

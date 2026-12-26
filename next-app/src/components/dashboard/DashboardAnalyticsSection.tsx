@@ -1,10 +1,16 @@
 "use client";
 
-import { FaArrowPointer } from "react-icons/fa6";
-import { SiSimpleanalytics } from "react-icons/si";
-import { PiLinkLight } from "react-icons/pi";
-import { HiOutlineCursorClick } from "react-icons/hi";
-import Button from "@/components/ui/button";
+import { useMemo, useState } from "react";
+import AnalyticsToolbar, {
+  TIME_RANGE_OPTIONS,
+  type TimeRange,
+} from "@/components/dashboard/analytics/AnalyticsToolbar";
+import AnalyticsOverviewCard, {
+  type ChartBucket,
+} from "@/components/dashboard/analytics/AnalyticsOverviewCard";
+import AnalyticsBreakdownGrid, {
+  type FlattenedVisit,
+} from "@/components/dashboard/analytics/AnalyticsBreakdownGrid";
 import type { ShortUrlItem } from "@/types/url";
 
 type DashboardAnalyticsSectionProps = {
@@ -23,129 +29,204 @@ export default function DashboardAnalyticsSection({
   totalLinks,
   totalClicks,
   averageClicks,
-  mostPopular,
   onViewAnalytics,
 }: DashboardAnalyticsSectionProps) {
+  const [selectedLinkId, setSelectedLinkId] = useState<string>("all");
+  const [timeRange, setTimeRange] = useState<TimeRange>("all");
+  const [referenceNow] = useState(() => Date.now());
+
+  const cleanBase = baseUrl.replace(/^https?:\/\//, "");
+
+  const scopedUrls = useMemo(
+    () =>
+      selectedLinkId === "all"
+        ? urls
+        : urls.filter((item) => item._id === selectedLinkId),
+    [urls, selectedLinkId]
+  );
+
+  const rangeCutoffMs = useMemo(() => {
+    if (timeRange === "24h") return referenceNow - 24 * 60 * 60 * 1000;
+    if (timeRange === "7d") return referenceNow - 7 * 24 * 60 * 60 * 1000;
+    if (timeRange === "30d") return referenceNow - 30 * 24 * 60 * 60 * 1000;
+    return 0;
+  }, [timeRange, referenceNow]);
+
+  const filteredVisits = useMemo<FlattenedVisit[]>(() => {
+    const visits: FlattenedVisit[] = [];
+    for (const urlItem of scopedUrls) {
+      for (const visit of urlItem.visitedHistory || []) {
+        const ts = new Date(visit.timestamp).getTime();
+        if (Number.isNaN(ts)) continue;
+        if (rangeCutoffMs > 0 && ts < rangeCutoffMs) continue;
+        visits.push({ ...visit, urlItem, timestampMs: ts });
+      }
+    }
+    return visits.sort((a, b) => a.timestampMs - b.timestampMs);
+  }, [scopedUrls, rangeCutoffMs]);
+
+  const chartBuckets = useMemo<ChartBucket[]>(() => {
+    const buckets: ChartBucket[] = [];
+
+    if (timeRange === "24h") {
+      const startHour = new Date(referenceNow);
+      startHour.setMinutes(0, 0, 0);
+      startHour.setHours(startHour.getHours() - 23);
+
+      for (let i = 0; i < 24; i++) {
+        const slot = new Date(startHour.getTime() + i * 60 * 60 * 1000);
+        const label = slot.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        buckets.push({ label, fullLabel: label, count: 0 });
+      }
+
+      for (const v of filteredVisits) {
+        const diffHours = Math.floor(
+          (v.timestampMs - startHour.getTime()) / (60 * 60 * 1000)
+        );
+        if (diffHours >= 0 && diffHours < 24) {
+          buckets[diffHours].count += 1;
+        }
+      }
+      return buckets;
+    }
+
+    const days =
+      timeRange === "7d"
+        ? 7
+        : timeRange === "30d"
+          ? 30
+          : (() => {
+              if (filteredVisits.length === 0) return 7;
+              const earliest = filteredVisits[0].timestampMs;
+              const spanDays =
+                Math.ceil((referenceNow - earliest) / (24 * 60 * 60 * 1000)) + 1;
+              return Math.min(Math.max(spanDays, 7), 30);
+            })();
+
+    const startDay = new Date(referenceNow);
+    startDay.setHours(0, 0, 0, 0);
+    startDay.setDate(startDay.getDate() - (days - 1));
+
+    for (let i = 0; i < days; i++) {
+      const d = new Date(startDay.getTime() + i * 24 * 60 * 60 * 1000);
+      const shortLabel = d.toLocaleDateString([], {
+        month: "short",
+        day: "numeric",
+      });
+      buckets.push({
+        label: shortLabel,
+        fullLabel: d.toLocaleDateString([], {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        }),
+        count: 0,
+      });
+    }
+
+    for (const v of filteredVisits) {
+      const vDay = new Date(v.timestampMs);
+      vDay.setHours(0, 0, 0, 0);
+      const idx = Math.round(
+        (vDay.getTime() - startDay.getTime()) / (24 * 60 * 60 * 1000)
+      );
+      if (idx >= 0 && idx < buckets.length) {
+        buckets[idx].count += 1;
+      }
+    }
+
+    return buckets;
+  }, [filteredVisits, timeRange, referenceNow]);
+
+  const uniqueVisitorCount = useMemo(() => {
+    const ips = new Set<string>();
+    for (const v of filteredVisits) {
+      if (v.ip) ips.add(v.ip);
+    }
+    return ips.size;
+  }, [filteredVisits]);
+
+  const handleExportCsv = () => {
+    const header = [
+      "Short URL",
+      "Destination URL",
+      "Timestamp",
+      "IP",
+      "Referer",
+      "User Agent",
+    ];
+    const lines = [
+      header.join(","),
+      ...filteredVisits.map((v) =>
+        [
+          `${cleanBase}/${v.urlItem.shortId}`,
+          v.urlItem.redirectUrl,
+          new Date(v.timestampMs).toISOString(),
+          v.ip || "",
+          v.referer || "Direct",
+          v.userAgent || "",
+        ]
+          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+          .join(",")
+      ),
+    ];
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "squishurl-analytics.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const activeRangeLabel =
+    TIME_RANGE_OPTIONS.find((opt) => opt.value === timeRange)?.label ||
+    "All time";
+
+  const clicksCount =
+    selectedLinkId === "all" && timeRange === "all"
+      ? totalClicks
+      : filteredVisits.length;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-medium text-gray-950 tracking-tight">
-          Analytics
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Monitor link click performance and inspect visit history.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <AnalyticsToolbar
+        urls={urls}
+        cleanBase={cleanBase}
+        selectedLinkId={selectedLinkId}
+        onSelectLink={setSelectedLinkId}
+        timeRange={timeRange}
+        onSelectTimeRange={setTimeRange}
+        onExportCsv={handleExportCsv}
+        onResetFilters={() => {
+          setSelectedLinkId("all");
+          setTimeRange("all");
+        }}
+      />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-200/80 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] uppercase font-medium text-gray-400 tracking-wider">
-              Total Links
-            </span>
-            <span className="block text-2xl font-medium text-gray-950 mt-1 font-mono">
-              {totalLinks}
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-blue-600 bg-blue-50 py-1 px-2.5 rounded-lg w-max">
-            <PiLinkLight size={12} /> Tracked
-          </div>
-        </div>
+      <AnalyticsOverviewCard
+        clicksCount={clicksCount}
+        uniqueVisitorCount={uniqueVisitorCount}
+        thirdMetricLabel={
+          selectedLinkId === "all" ? "Avg Clicks / Link" : "Tracked Links"
+        }
+        thirdMetricValue={selectedLinkId === "all" ? averageClicks : totalLinks}
+        visitsCountInRange={filteredVisits.length}
+        activeRangeLabel={activeRangeLabel}
+        chartBuckets={chartBuckets}
+      />
 
-        <div className="bg-white p-4 rounded-xl border border-gray-200/80 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] uppercase font-medium text-gray-400 tracking-wider">
-              Total Clicks
-            </span>
-            <span className="block text-2xl font-medium text-gray-950 mt-1 font-mono">
-              {totalClicks}
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 bg-emerald-50 py-1 px-2.5 rounded-lg w-max">
-            <HiOutlineCursorClick size={12} /> Visits
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-gray-200/80 flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] uppercase font-medium text-gray-400 tracking-wider">
-              Avg Clicks / Link
-            </span>
-            <span className="block text-2xl font-medium text-gray-950 mt-1 font-mono">
-              {averageClicks}
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-gray-700 bg-gray-100 py-1 px-2.5 rounded-lg w-max">
-            <SiSimpleanalytics size={10} /> Engagement
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-gray-200/80 flex flex-col justify-between">
-          <div className="min-w-0">
-            <span className="text-[11px] uppercase font-medium text-gray-400 tracking-wider">
-              Most Popular
-            </span>
-            <span className="block text-sm font-medium text-gray-950 mt-2 truncate">
-              {mostPopular
-                ? `${baseUrl.replace(/^https?:\/\//, "")}/${mostPopular.shortId}`
-                : "None"}
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-amber-700 bg-amber-50 py-1 px-2.5 rounded-lg w-max">
-            <FaArrowPointer size={10} />{" "}
-            {mostPopular?.visitedHistory?.length || 0} Clicks
-          </div>
-        </div>
-      </div>
-
-      <div className="border border-gray-200/80 rounded-2xl bg-white overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-gray-950">
-            Link Breakdown
-          </h2>
-          <span className="text-xs text-gray-400">{urls.length} links</span>
-        </div>
-
-        {urls.length === 0 ? (
-          <div className="py-16 text-center text-sm text-gray-400">
-            Create a link first to view click analytics.
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {urls.map((url) => (
-              <div
-                key={url._id}
-                className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-gray-50/50 transition-colors"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-950 truncate">
-                    {baseUrl.replace(/^https?:\/\//, "")}/{url.shortId}
-                  </p>
-                  <p className="text-xs text-gray-400 truncate mt-0.5">
-                    {url.redirectUrl}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-xs font-mono font-medium text-gray-600 bg-gray-50 border border-gray-200/80 px-2.5 py-1 rounded-lg">
-                    {url.visitedHistory?.length || 0} clicks
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onViewAnalytics(url)}
-                    className="rounded-lg text-xs"
-                  >
-                    <SiSimpleanalytics size={11} />
-                    Inspect
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <AnalyticsBreakdownGrid
+        scopedUrls={scopedUrls}
+        filteredVisits={filteredVisits}
+        cleanBase={cleanBase}
+        onViewAnalytics={onViewAnalytics}
+      />
     </div>
   );
 }

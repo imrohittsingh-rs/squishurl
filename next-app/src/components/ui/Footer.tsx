@@ -28,17 +28,17 @@ const FOOTER_COLUMNS = [
     links: [
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms & Conditions", href: "/terms" },
-      {label: "About", href: "/about"}
+      { label: "About", href: "/about" },
     ],
   },
 ] as const;
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-white text-gray-500 mt-auto border-t border-gray-100">
+    <footer className="relative overflow-hidden bg-white text-gray-500 mt-auto">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-72 bg-top bg-no-repeat bg-[length:100%_100%] sm:bg-[length:1100px_300px]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-72 bg-top bg-no-repeat mask-[linear-gradient(to_bottom,transparent_0%,black_42%,black_100%)]"
         style={{ backgroundImage: 'url("/radial-glow.svg")' }}
       />
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-8 md:pt-16 md:pb-10">

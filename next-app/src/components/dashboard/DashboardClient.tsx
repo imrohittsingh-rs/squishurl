@@ -166,8 +166,8 @@ export default function DashboardClient({
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <main className="flex-1 p-2 sm:p-3 lg:pl-0 flex">
-        <div className="flex-1 bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-8 shadow-2xs flex flex-col">
+      <main className="flex-1 min-w-0 p-2 sm:p-3 lg:pl-0 flex">
+        <div className="flex-1 min-w-0 bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-8 shadow-2xs flex flex-col">
           {activeTab === "links" && (
             <DashboardLinksSection
               user={user}

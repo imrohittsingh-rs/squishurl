@@ -85,8 +85,8 @@ export default function UrlCard({
   };
 
   return (
-    <div className="bg-white p-4 rounded-xl border border-gray-200/80 hover:border-gray-300/90 transition-colors">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="bg-white p-4 rounded-xl border border-gray-200/80 hover:border-gray-300/90 transition-colors min-w-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
         <div className="flex items-start md:items-center gap-3.5 grow min-w-0">
           <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-200/70 shrink-0">
             <TbWorld className="text-gray-500 text-lg" />
@@ -146,21 +146,17 @@ export default function UrlCard({
                 </button>
               </div>
             ) : (
-              <div className="text-gray-400 text-xs flex items-center gap-1.5 mt-1 min-w-0">
+              <div className="text-gray-400 text-xs flex items-center gap-1.5 mt-1 min-w-0 max-w-full">
                 <BsArrowReturnRight className="shrink-0" />
-                <span
-                  className="truncate block flex-1 min-w-0"
+                <a
+                  href={url.redirectUrl}
+                  target="_blank"
+                  rel="noreferrer"
                   title={url.redirectUrl}
+                  className="text-gray-500 hover:underline transition-all truncate min-w-0 flex-1"
                 >
-                  <a
-                    href={url.redirectUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-gray-500 hover:underline transition-all"
-                  >
-                    {url.redirectUrl}
-                  </a>
-                </span>
+                  {url.redirectUrl}
+                </a>
               </div>
             )}
 

@@ -91,7 +91,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
     <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center px-4 py-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-80 bg-top bg-no-repeat bg-[length:100%_100%] sm:bg-[length:1100px_320px]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-80 bg-top bg-no-repeat"
         style={{ backgroundImage: 'url("/radial-glow.svg")' }}
       />
 
