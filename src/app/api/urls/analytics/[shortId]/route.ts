@@ -1,12 +1,13 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/dbConnect";
+import { connectToDatabase, db } from "@/lib/dbConnect";
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ shortId: string }> }
 ) {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });

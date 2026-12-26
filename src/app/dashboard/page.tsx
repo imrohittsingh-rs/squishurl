@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { connectToDatabase } from "@/lib/dbConnect";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import type { DashboardTab } from "@/components/dashboard/DashboardSidebar";
 
@@ -17,6 +18,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });

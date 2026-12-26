@@ -2,13 +2,14 @@ import { randomBytes } from "crypto";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/dbConnect";
+import { connectToDatabase, db } from "@/lib/dbConnect";
 import { getClientIp } from "@/lib/request";
 import { normalizeHttpUrl } from "@/lib/urlValidation";
 
 const GUEST_LINK_EXPIRY_MS = 15 * 60 * 1000;
 
 export async function GET() {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -32,6 +33,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  await connectToDatabase();
   const body = await req.json().catch(() => null);
   const redirectUrl = normalizeHttpUrl(body?.url);
 

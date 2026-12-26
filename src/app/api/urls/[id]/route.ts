@@ -2,13 +2,14 @@ import { ObjectId } from "mongodb";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/dbConnect";
+import { connectToDatabase, db } from "@/lib/dbConnect";
 import { normalizeHttpUrl } from "@/lib/urlValidation";
 
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -53,6 +54,7 @@ export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });

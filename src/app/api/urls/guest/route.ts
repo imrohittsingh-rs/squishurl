@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/dbConnect";
+import { connectToDatabase, db } from "@/lib/dbConnect";
 import { getClientIp } from "@/lib/request";
 
 export async function GET() {
+  await connectToDatabase();
   const reqHeaders = await headers();
   const clientIp = getClientIp(reqHeaders) || "unknown";
   const now = new Date();

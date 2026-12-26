@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { connectToDatabase } from "@/lib/dbConnect";
 import CreateUrlForm from "@/components/urls/CreateUrlForm";
 
 export const instant = false;
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CreateUrlPage() {
+  await connectToDatabase();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
