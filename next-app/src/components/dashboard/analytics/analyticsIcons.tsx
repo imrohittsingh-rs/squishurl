@@ -84,15 +84,16 @@ function isLocalHost(hostname: string): boolean {
   );
 }
 
-export function ShortLinkIcon() {
+export function ShortLinkIcon({ size = 16 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/logo.svg"
       alt=""
-      width={16}
-      height={16}
-      className="w-4 h-4 rounded-[4px] object-contain shrink-0"
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      className="rounded-[4px] object-contain shrink-0"
     />
   );
 }
@@ -100,14 +101,16 @@ export function ShortLinkIcon() {
 export function SiteFavicon({
   hostname,
   fallback,
+  size = 16,
 }: {
   hostname: string;
   fallback?: ReactNode;
+  size?: number;
 }) {
   const [failed, setFailed] = useState(false);
 
   if (!hostname || isLocalHost(hostname) || failed) {
-    return <>{fallback ?? <ShortLinkIcon />}</>;
+    return <>{fallback ?? <ShortLinkIcon size={size} />}</>;
   }
 
   return (
@@ -115,9 +118,10 @@ export function SiteFavicon({
     <img
       src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`}
       alt=""
-      width={16}
-      height={16}
-      className="w-4 h-4 rounded-[3px] object-contain shrink-0"
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      className="rounded-[4px] object-contain shrink-0"
       onError={() => setFailed(true)}
     />
   );

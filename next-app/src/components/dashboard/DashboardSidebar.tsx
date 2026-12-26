@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { FaGear, FaPlus } from "react-icons/fa6";
 import { IoIosClose } from "react-icons/io";
 import { PiLinkLight } from "react-icons/pi";
@@ -101,10 +100,7 @@ export default function DashboardSidebar({
     <div className="flex flex-col justify-between h-full gap-6 p-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-2 px-1">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-base font-medium tracking-tight text-gray-950"
-          >
+          <div className="flex items-center gap-2 text-base font-medium tracking-tight text-gray-950 select-none">
             <Image
               src="/logo.svg"
               alt="SquishURL Logo"
@@ -113,7 +109,7 @@ export default function DashboardSidebar({
               className="w-7 h-7 rounded-lg object-contain shrink-0"
             />
             <span>SquishURL</span>
-          </Link>
+          </div>
           <button
             type="button"
             onClick={onCloseMobile}

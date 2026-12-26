@@ -12,13 +12,14 @@ import { SiSimpleanalytics } from "react-icons/si";
 import { FiCopy } from "react-icons/fi";
 import { HiOutlineCursorClick } from "react-icons/hi";
 import { BsArrowReturnRight } from "react-icons/bs";
-import { TbWorld } from "react-icons/tb";
 import { FaQrcode } from "react-icons/fa";
 import toast from "react-hot-toast";
 import TooltipBadge from "@/components/ui/TooltipBadge";
 import UrlStats from "@/components/urls/UrlStats";
 import QRCodeModal from "@/components/urls/QRCodeModal";
 import DeleteUrlModal from "@/components/urls/DeleteUrlModal";
+import { getHostname } from "@/components/dashboard/analytics/analyticsFilters";
+import { SiteFavicon } from "@/components/dashboard/analytics/analyticsIcons";
 import type { DashboardUser, ShortUrlItem } from "@/types/url";
 
 type UrlCardProps = {
@@ -88,8 +89,8 @@ export default function UrlCard({
     <div className="bg-white p-4 rounded-xl border border-gray-200/80 hover:border-gray-300/90 transition-colors min-w-0">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0">
         <div className="flex items-start md:items-center gap-3.5 grow min-w-0">
-          <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-200/70 shrink-0">
-            <TbWorld className="text-gray-500 text-lg" />
+          <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-200/70 shrink-0 overflow-hidden">
+            <SiteFavicon hostname={getHostname(url.redirectUrl)} size={20} />
           </div>
 
           <div className="min-w-0 grow">
