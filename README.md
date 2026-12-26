@@ -1,223 +1,191 @@
-# SquishURL 🔗 - Modern URL Shortener & Analytics Platform
+<div align="center">
 
-SquishURL is a full-featured, self-hostable, modern URL shortener built with a React frontend and a Node.js/Express backend. It allows users to quickly shorten long URLs, generate QR codes, and track detailed visit analytics.
+![SquishURL Preview](./public/images/preview.png)
 
-<p align="left">
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React" /></a>
-  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-646CFF?logo=vite" alt="Vite" /></a>
-  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS" /></a>
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js--Express-339933?logo=node.js" alt="Node.js & Express" /></a>
-  <a href="https://www.mongodb.com/"><img src="https://img.shields.io/badge/MongoDB-47A248?logo=mongodb" alt="MongoDB" /></a>
-  <a href="https://jwt.io/"><img src="https://img.shields.io/badge/JWT-black?logo=JSON%20web%20tokens&logoColor=546E7A" alt="JWT" /></a>
-</p>
+# SquishURL
 
----
+**Simple, fast, and secure URL shortener with click analytics.**
 
-## 🌟 Key Features
+Create clean short links, generate customizable QR codes, edit destination URLs,
+and understand where your clicks come from in one focused dashboard.
 
-### For Guest Users
-* **Instant URL Shortening**: Create short links without needing to register.
-* **Smart Limits**: Guests are limited to 1 active link per IP address at a time to prevent abuse.
-* **Auto-Expiration**: Guest links automatically expire and are deleted from the database after 15 minutes.
+Live demo: https://squishurl.vercel.app/
 
-### For Registered Users
-* **Interactive Dashboard**: View, create, search, and manage all your shortened links in one place.
-* **Detailed Analytics**: Track your link's performance with click metrics, client IP tracking, referer data, and User-Agent details.
-* **Link Management**: Update the destination URL of any active link or delete links you no longer need.
-* **Dynamic QR Codes**: Generate and download high-quality QR codes for your short links instantly.
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![MongoDB](https://img.shields.io/badge/MongoDB-7-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-059669?style=for-the-badge)](https://github.com/imrohittsingh-rs/squishurl/pulls)
 
-### Security & Optimization
-* **Global Rate Limiting**: Protection against DDoS (Distributed Denial of Service) and scraping (100 requests per 15 minutes).
-* **Strict Auth Limiting**: Prevent brute-force login or sign-up attempts (maximum of 5 attempts per 15 minutes).
-* **Security Essentials**: Hashed passwords (using `bcrypt`), JWT-based HTTP-only cookies, and configured CORS policies.
-* **Automatic TTL Expiry**: MongoDB indexes handle link expiration automatically, keeping the database light.
+![GitHub Stars](https://img.shields.io/github/stars/imrohittsingh-rs/squishurl?style=social)
+![GitHub Forks](https://img.shields.io/github/forks/imrohittsingh-rs/squishurl?style=social)
+![GitHub Issues](https://img.shields.io/github/issues/imrohittsingh-rs/squishurl)
+
+[Live Demo](https://squishurl.vercel.app/) · [Report Bug](https://github.com/imrohittsingh-rs/squishurl/issues) · [Request Feature](https://github.com/imrohittsingh-rs/squishurl/issues)
+
+</div>
 
 ---
 
-## 🛠️ Technology Stack
+## Features
 
-### Frontend (Client)
-* **Core**: [React 19](https://react.dev/) & [Vite](https://vite.dev/) (Fast Hot Module Replacement)
-* **Styling**: [TailwindCSS v4](https://tailwindcss.com/) & [Framer Motion (Motion)](https://motion.dev/)
-* **Routing**: [React Router DOM v7](https://reactrouter.com/)
-* **Utility Libraries**:
-  * [qrcode.react](https://www.npmjs.com/package/qrcode.react) for client-side QR code generation.
-  * [React Toastify](https://fkhadra.github.io/react-toastify/) for interactive toast notifications.
-  * [React Icons](https://react-icons.github.io/react-icons/) for modern, accessible UI icons.
-  * [Axios](https://axios-http.com/) for handling API requests.
-
-### Backend (Server)
-* **Core**: [Node.js](https://nodejs.org/) & [Express v5](https://expressjs.com/)
-* **Database**: [MongoDB](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/)
-* **Authentication**: [JSON Web Tokens (JWT)](https://jwt.io/) & [Cookie Parser](https://github.com/expressjs/cookie-parser)
-* **Safety & Utilities**:
-  * [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) for request rate limiting.
-  * [nanoid](https://github.com/ai/nanoid) for generating unique, secure 8-character URL codes.
-  * [bcrypt](https://github.com/kelektiv/node.bcrypt.js) for password hashing.
+| Feature | Description |
+| --- | --- |
+| **Link shortening** | Create 8-character short links with instant copy and redirect handling |
+| **Temporary guest links** | Unauthenticated visitors can create one active link per IP that expires after 15 minutes |
+| **QR codes** | Customize colors, toggle the centered SquishURL logo, and download 512x512 PNG QR codes |
+| **Click analytics** | Recharts area (linear) and bar charts tracking clicks and unique IPs across `24h`, `7d`, `30d`, and all time |
+| **Geo insights** | Automatic country, city, and continent tracking via Vercel (`x-vercel-ip-*`) and Cloudflare (`cf-ip*`) edge headers |
+| **Breakdown cards & filters** | View short links, destinations, locations, devices, browsers, OS, referrers, and target domains with a searchable drill-down filter menu (`F` shortcut) |
+| **Link management** | Search, sort, edit destination URLs, delete links, and view per-link visit logs from one dashboard |
+| **CSV export** | Export filtered analytics visits including timestamps, IPs, locations, referrers, and user agents |
+| **Authentication** | Email and password auth powered by Better Auth, with server-side redirect from `/`, `/login`, and `/signup` to `/dashboard` when signed in |
 
 ---
 
-## 📂 Project Structure
+## Tech Stack
 
-```text
-SHORT-URL/
-├── client/                 # React Frontend
-│   ├── src/
-│   │   ├── api/            # Axios API config
-│   │   ├── components/     # UI Components (Modals, Navbar, Cards)
-│   │   ├── context/        # Authentication State Context
-│   │   ├── pages/          # App Pages (Dashboard, Profile, Login, Home)
-│   │   ├── routes/         # Routing Configurations
-│   │   └── services/       # Network calls & functions
-│   ├── vite.config.js
-│   └── package.json
-│
-├── server/                 # Express Backend
-│   ├── connection/         # MongoDB Connection Configuration
-│   ├── controllers/        # Express route controller logic
-│   ├── middlewares/        # Authentication & Rate Limit Middlewares
-│   ├── models/             # Mongoose Schemas (URL, User)
-│   ├── routes/             # Express API Endpoints
-│   ├── utils/              # API Error & Response Helpers
-│   ├── index.js            # Entry Point (Database connection & listener)
-│   ├── app.js              # Express app definitions
-│   └── package.json
-│
-└── README.md               # Main Project Documentation
+<div align="center">
+
+![Tech Icons](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,mongodb,vercel,github)
+
+</div>
+
+| Category | Tool |
+| --- | --- |
+| Framework | ![Next.js](https://img.shields.io/badge/Next.js_16.5.1-000000?logo=nextdotjs&logoColor=white) (App Router, Turbopack, Cache Components) |
+| UI Library | ![React](https://img.shields.io/badge/React_19.3.1-20232A?logo=react&logoColor=61DAFB) |
+| Language | ![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?logo=typescript&logoColor=white) |
+| Styling | ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?logo=tailwindcss&logoColor=white) (`@tailwindcss/turbopack`) |
+| Auth | ![Better Auth](https://img.shields.io/badge/Better_Auth_1.7-000000) (`@better-auth/mongo-adapter`) |
+| Database | ![MongoDB](https://img.shields.io/badge/MongoDB_7-47A248?logo=mongodb&logoColor=white) |
+| Charts | ![Recharts](https://img.shields.io/badge/Recharts_3-2563EB) |
+| Animation | ![Motion](https://img.shields.io/badge/Motion_15-111827) |
+| QR Codes | `qrcode.react` 4 |
+| Icons & Toasts | `react-icons` 5, `react-hot-toast` 2 |
+| Linting | ESLint 10 with `eslint-config-next` 16.5.1 |
+| Hosting | ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white) |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20+
+- npm
+- A MongoDB database ([MongoDB Atlas](https://www.mongodb.com/atlas) or local MongoDB)
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/imrohittsingh-rs/squishurl.git
+cd squishurl
+npm install
+```
+
+### 2. Configure environment variables
+
+```bash
+cp .env.sample .env
+```
+
+Fill in `.env`:
+
+```env
+BETTER_AUTH_SECRET=your-better-auth-secret
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+MONGODB_URI=your-mongodb-uri
+NODE_ENV=development
+```
+
+> Do not set `NODE_ENV` manually in Vercel Environment Variables. Vercel manages it automatically at build and runtime.
+
+### 3. Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+> Note: Geolocation headers (`x-vercel-ip-*` and `cf-ip*`) are only added by an edge/CDN proxy in production, so clicks made on `localhost` will not populate country, city, or continent fields.
+
+### Useful scripts
+
+```bash
+npm run dev    # start development server
+npm run build  # create production build with Turbopack
+npm run start  # start production server
+npm run lint   # run ESLint
 ```
 
 ---
 
-## 🚀 Getting Started
+## API Routes
 
-### Prerequisites
-* [Node.js](https://nodejs.org/) installed (v18+ recommended)
-* A running [MongoDB](https://www.mongodb.com/try/download/community) instance (local or MongoDB Atlas connection string)
-
-### Server Setup (Backend)
-
-1. Navigate to the server directory:
-   ```bash
-   cd server
-   ```
-2. Install the backend dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file from the example:
-   ```bash
-   cp .env.example .env
-   ```
-4. Update the environment variables in `.env`:
-   ```env
-   PORT=8000
-   MONGO_URI=your_mongodb_connection_string
-   CORS_ORIGIN=http://localhost:5173
-   BASE_URL=http://localhost:8000
-   COOKIE_NAME=uid
-   JWT_SECRET=your_jwt_secret_key
-   JWT_EXPIRES_IN=1d
-   ```
-5. Start the backend in development mode (using nodemon):
-   ```bash
-   npm run dev
-   ```
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET`, `POST` | `/api/auth/[...all]` | Public | Better Auth authentication endpoints |
+| `GET` | `/api/urls` | Required | List all links created by the signed-in user |
+| `POST` | `/api/urls` | Optional | Create a short link (guest users limited to 1 active 15-minute link per IP) |
+| `PATCH` | `/api/urls/[id]` | Required | Update a link's destination URL (owner only) |
+| `DELETE` | `/api/urls/[id]` | Required | Delete a link (owner only) |
+| `GET` | `/api/urls/analytics/[shortId]` | Required | Fetch full `visitedHistory` and total clicks (owner only) |
+| `GET` | `/[shortId]` | Public | Record click metadata (IP, user agent, referer, geo headers) and redirect (`302`) |
 
 ---
 
-### Client Setup (Frontend)
+## Project Structure
 
-1. Navigate to the client directory:
-   ```bash
-   cd ../client
-   ```
-2. Install the frontend dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file from the example:
-   ```bash
-   cp .env.example .env
-   ```
-4. Update the environment variables in `.env`:
-   ```env
-   VITE_API_URL=http://localhost:8000/api
-   VITE_BACKEND_URL=http://localhost:8000
-   ```
-5. Start the frontend development server:
-   ```bash
-   npm run dev
-   ```
-6. Open your browser and navigate to `http://localhost:5173`.
-
----
-
-## 📡 API Reference
-
-### Public Authentication Routes
-* `POST /api/users/register` - Registers a new user.
-* `POST /api/users/login` - Authenticates user & sets secure cookie.
-* `POST /api/users/logout` - Clears cookie & logs out.
-
-### Short Link Services
-* `POST /api/urls/` - Create a short URL. (Available to both guests and logged-in users).
-* `GET /:shortId` - Redirects to the original destination URL, recording click statistics.
-
-### Private / Authenticated User Routes
-* `GET /api/users/me` - Fetch details of currently logged-in user.
-* `GET /api/urls/` - Fetch all URLs created by the authenticated user.
-* `GET /api/urls/analytics/:shortId` - Retrieve detailed statistics (IP, referrer, device) for a specific link.
-* `PATCH /api/urls/:id` - Update the target destination URL of a link.
-* `DELETE /api/urls/:id` - Delete a shortened link.
+```text
+public/
+  images/         # Landing preview image, feature SVG illustrations, and default user avatar
+  hero-bg.svg     # Landing hero background SVG
+  hero-bg-grid.svg# Alternate hero grid background SVG
+  logo.svg        # Vector brand logo and favicon
+  radial-glow.svg # Auth and footer glow SVG
+src/
+  app/            # Next.js App Router pages, redirects, and API routes
+    (main)/       # Landing, features, about, create-url, profile, privacy, terms
+    [shortId]/    # Short link redirect and click/geo tracking handler
+    api/          # Better Auth and URL CRUD/analytics endpoints
+    dashboard/    # Authenticated dashboard with URL-synced tabs
+    login/        # Login page
+    signup/       # Sign-up page
+  components/
+    auth/         # AuthForm, LogoutButton
+    dashboard/    # Sidebar, links, profile, and analytics/ subcomponents
+    features/     # Landing feature grid and preview chart
+    ui/           # Navbar, Footer, Hero, Button, Loader, modals
+    urls/         # UrlCard, UrlStats, QRCodeModal, AnalyticsModal, CreateUrlForm
+  lib/            # Auth, MongoDB singleton, geo extractor, validation, motion & hooks
+  services/       # Frontend API client for URL and analytics requests
+  types/          # Shared TypeScript types
+```
 
 ---
 
-## 🌐 Deployment
+## Contributing
 
-This application is ready to be deployed with the backend on **Render** and the frontend on **Vercel**.
+Contributions are welcome. To contribute:
 
-### 1. Backend Deployment (Render)
-
-Render is used to host the Express server. Follow these steps:
-
-1. **Create a New Web Service** on Render and link your GitHub repository.
-2. **Root Directory**: Set this to `server`.
-3. **Runtime**: Select `Node`.
-4. **Build Command**: `npm install`
-5. **Start Command**: `node index.js` (or `npm start`)
-6. **Environment Variables**: Add the following keys under the **Environment** tab:
-   - `PORT`: `8000` (Render will override this, but good to have)
-   - `NODE_ENV`: `production`
-   - `MONGO_URI`: *Your MongoDB connection string*
-   - `JWT_SECRET`: *A secure random secret key*
-   - `CORS_ORIGIN`: *Your deployed Vercel frontend URL* (e.g., `https://your-app.vercel.app`)
-   - `BASE_URL`: *Your deployed Render service URL* (e.g., `https://your-backend.onrender.com`)
-   - `COOKIE_NAME`: `uid`
-   - `JWT_EXPIRES_IN`: `1d`
-
-> [!NOTE]
-> The Express server has `app.set("trust proxy", 1)` enabled, which is required for correct IP logging and rate-limiting when operating behind Render's reverse proxy.
+1. Fork the repository
+2. Create a branch: `git checkout -b feat/my-change`
+3. Make sure ESLint and the build pass: `npm run lint && npm run build`
+4. Commit and push your branch
+5. Open a pull request against `main`
 
 ---
 
-### 2. Frontend Deployment (Vercel)
+## Connect
 
-Vercel is used to host the React/Vite client. Follow these steps:
+[![Live Demo](https://img.shields.io/badge/squishurl.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://squishurl.vercel.app/)
+[![GitHub](https://img.shields.io/badge/imrohittsingh--rs/squishurl-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/imrohittsingh-rs/squishurl)
 
-1. **Import your repository** in Vercel and create a new project.
-2. **Root Directory**: Select `client`.
-3. **Framework Preset**: Select **Vite** (Vercel should automatically detect this).
-4. **Build & Development Settings**: Keep defaults (Build command: `npm run build`, Output directory: `dist`).
-5. **Environment Variables**: Add the following keys:
-   - `VITE_API_URL`: *Your deployed Render backend URL + `/api`* (e.g., `https://your-backend.onrender.com/api`)
-   - `VITE_BACKEND_URL`: *Your deployed Render backend base URL* (e.g., `https://your-backend.onrender.com`)
+<div align="center">
 
-> [!TIP]
-> The repository includes a `client/vercel.json` file. This handles Single Page Application (SPA) routing redirection so that client-side page updates and refreshes work flawlessly.
+Built by Rohit Singh
 
----
-
-## 🛡️ License
-
-Distributed under the ISC License. See `server/package.json` for details.
-
+</div>
