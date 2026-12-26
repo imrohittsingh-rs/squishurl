@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   if (!redirectUrl) {
     return NextResponse.json(
       { message: "Please provide a valid http/https URL" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     if (existingGuest) {
       return NextResponse.json(
         { message: "Guest users can only create one active URL." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -108,6 +108,6 @@ export async function POST(req: Request) {
         _id: inserted.insertedId.toString(),
       },
     },
-    { status: 201 }
+    { status: 201 },
   );
 }

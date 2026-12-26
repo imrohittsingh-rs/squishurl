@@ -4,24 +4,11 @@ import type { MouseEvent } from "react";
 import { motion } from "motion/react";
 import { FaBolt, FaGlobe } from "react-icons/fa6";
 import Button from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
 
 export default function Hero() {
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
-
-  const primaryAction = user
-    ? { href: "/create-url", label: "Create New Link" }
-    : { href: "/signup", label: "Start Shortening - It's Free" };
-
-  const secondaryAction = user
-    ? { href: "/dashboard", label: "Go to Dashboard" }
-    : { href: "/#features", label: "Explore Features" };
-
   const handleExploreFeaturesClick = (
     e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
   ) => {
-    if (user) return;
     e.preventDefault();
     document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -63,23 +50,23 @@ export default function Hero() {
           className="flex flex-col sm:flex-row justify-center items-center gap-3"
         >
           <Button
-            href={primaryAction.href}
+            href="/signup"
             variant="primary"
             size="md"
             className="w-full sm:w-auto"
           >
             <FaBolt size={14} />
-            {primaryAction.label}
+            Start Shortening - It&apos;s Free
           </Button>
           <Button
-            href={secondaryAction.href}
+            href="/#features"
             onClick={handleExploreFeaturesClick}
             variant="secondary"
             size="md"
             className="w-full sm:w-auto"
           >
             <FaGlobe size={14} />
-            {secondaryAction.label}
+            Explore Features
           </Button>
         </motion.div>
 

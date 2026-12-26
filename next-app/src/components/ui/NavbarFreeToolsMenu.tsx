@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { type MouseEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FaChevronDown, FaQrcode, FaUserClock } from "react-icons/fa6";
 import {
@@ -11,6 +11,7 @@ import {
   DROPDOWN_PANEL_MOTION,
   dropdownItemMotion,
 } from "@/lib/dropdownMotion";
+import { useHoverPinMenu } from "@/lib/useDropdownControls";
 
 const FREE_TOOLS: FeatureNavItem[] = [
   {
@@ -34,71 +35,18 @@ type NavbarFreeToolsMenuProps = {
 export default function NavbarFreeToolsMenu({
   onNavigateTools,
 }: NavbarFreeToolsMenuProps) {
-  const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [hoverDismissed, setHoverDismissed] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const open = pinned || (hovered && !hoverDismissed);
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: globalThis.MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setPinned(false);
-        setHovered(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setPinned(false);
-        setHovered(false);
-        setHoverDismissed(true);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  const handleToggleClick = () => {
-    if (open) {
-      setPinned(false);
-      setHoverDismissed(true);
-    } else {
-      setPinned(true);
-      setHoverDismissed(false);
-    }
-  };
+  const { containerRef, open, close, toggle, hoverProps } = useHoverPinMenu();
 
   const handleItemClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    setPinned(false);
-    setHovered(false);
+    close();
     onNavigateTools(e);
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="relative"
-      onMouseEnter={() => {
-        setHovered(true);
-        setHoverDismissed(false);
-      }}
-      onMouseLeave={() => {
-        setHovered(false);
-        setHoverDismissed(false);
-      }}
-    >
+    <div ref={containerRef} className="relative" {...hoverProps}>
       <button
         type="button"
-        onClick={handleToggleClick}
+        onClick={toggle}
         aria-expanded={open}
         aria-haspopup="true"
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer ${

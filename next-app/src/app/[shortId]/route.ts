@@ -4,7 +4,7 @@ import { db } from "@/lib/dbConnect";
 
 export async function GET(
   _req: Request,
-  context: { params: Promise<{ shortId: string }> }
+  context: { params: Promise<{ shortId: string }> },
 ) {
   const { shortId } = await context.params;
   const reqHeaders = await headers();
@@ -31,7 +31,7 @@ export async function GET(
         },
       } as never,
     },
-    { returnDocument: "after" }
+    { returnDocument: "after" },
   );
 
   if (!entry?.redirectUrl || typeof entry.redirectUrl !== "string") {

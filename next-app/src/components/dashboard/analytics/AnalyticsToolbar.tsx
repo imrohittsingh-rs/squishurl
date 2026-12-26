@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   FiCalendar,
@@ -22,6 +22,7 @@ import {
   DROPDOWN_PANEL_MOTION,
   dropdownItemMotion,
 } from "@/lib/dropdownMotion";
+import { useDismissOnOutsideAndEscape } from "@/lib/useDropdownControls";
 import { getFilterOptionIcon } from "@/components/dashboard/analytics/analyticsIcons";
 import type { ShortUrlItem } from "@/types/url";
 
@@ -63,30 +64,8 @@ export default function AnalyticsToolbar({
   const rangeRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!rangeOpen && !moreOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (rangeOpen && rangeRef.current && !rangeRef.current.contains(target)) {
-        setRangeOpen(false);
-      }
-      if (moreOpen && moreRef.current && !moreRef.current.contains(target)) {
-        setMoreOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setRangeOpen(false);
-        setMoreOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [rangeOpen, moreOpen]);
+  useDismissOnOutsideAndEscape(rangeRef, rangeOpen, () => setRangeOpen(false));
+  useDismissOnOutsideAndEscape(moreRef, moreOpen, () => setMoreOpen(false));
 
   const activeRangeLabel =
     TIME_RANGE_OPTIONS.find((opt) => opt.value === timeRange)?.label ||

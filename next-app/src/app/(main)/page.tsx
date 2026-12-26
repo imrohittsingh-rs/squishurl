@@ -1,7 +1,18 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import Hero from "@/components/ui/Hero";
 import FeaturesClient from "@/components/features/FeaturesClient";
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (session?.user) {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="-mt-8 px-2 sm:px-4 md:px-6 pt-3 pb-10">
       <Hero />

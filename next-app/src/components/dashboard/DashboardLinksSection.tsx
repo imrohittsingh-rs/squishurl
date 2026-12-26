@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FaPlus, FaSliders } from "react-icons/fa6";
 import { PiLinkLight } from "react-icons/pi";
@@ -12,6 +12,7 @@ import {
   DROPDOWN_PANEL_MOTION,
   dropdownItemMotion,
 } from "@/lib/dropdownMotion";
+import { useDismissOnOutsideAndEscape } from "@/lib/useDropdownControls";
 import type { DashboardUser, ShortUrlItem } from "@/types/url";
 
 export type SortOption = "newest" | "oldest" | "clicks_desc" | "clicks_asc";
@@ -51,28 +52,9 @@ export default function DashboardLinksSection({
   const [displayOpen, setDisplayOpen] = useState(false);
   const displayRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!displayOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        displayRef.current &&
-        !displayRef.current.contains(event.target as Node)
-      ) {
-        setDisplayOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setDisplayOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [displayOpen]);
+  useDismissOnOutsideAndEscape(displayRef, displayOpen, () =>
+    setDisplayOpen(false)
+  );
 
   const totalCount = urls.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));

@@ -24,7 +24,7 @@ function normalizeHttpUrl(raw: unknown): string | null {
 
 export async function PATCH(
   req: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -45,15 +45,17 @@ export async function PATCH(
   if (!redirectUrl) {
     return NextResponse.json(
       { message: "Please provide a valid URL" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
-  const updated = await db.collection("urls").findOneAndUpdate(
-    { _id: new ObjectId(id), createdBy: session.user.id },
-    { $set: { redirectUrl, updatedAt: new Date() } },
-    { returnDocument: "after" }
-  );
+  const updated = await db
+    .collection("urls")
+    .findOneAndUpdate(
+      { _id: new ObjectId(id), createdBy: session.user.id },
+      { $set: { redirectUrl, updatedAt: new Date() } },
+      { returnDocument: "after" },
+    );
 
   if (!updated) {
     return NextResponse.json({ message: "URL not found" }, { status: 404 });
@@ -66,7 +68,7 @@ export async function PATCH(
 
 export async function DELETE(
   _req: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   const session = await auth.api.getSession({
     headers: await headers(),
