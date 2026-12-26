@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import Hero from "@/components/ui/Hero";
 import FeaturesClient from "@/components/features/FeaturesClient";
 
+export const instant = false;
+
 export default async function Home() {
   const session = await auth.api.getSession({
     headers: await headers(),

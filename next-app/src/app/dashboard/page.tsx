@@ -5,6 +5,8 @@ import { auth } from "@/lib/auth";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import type { DashboardTab } from "@/components/dashboard/DashboardSidebar";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Dashboard - SquishURL",
   description: "Manage your shortened URLs, QR codes, and click analytics.",

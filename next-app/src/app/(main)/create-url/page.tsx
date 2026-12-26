@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import CreateUrlForm from "@/components/urls/CreateUrlForm";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Create Link - SquishURL",
 };
