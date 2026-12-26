@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 28 200 200" width="256" height="256" fill="none">
+  <defs>
+    <clipPath id="lobe-top">
+      <path d="M 0 0 H 256 V 40.4 L 0 188.2 Z" />
+    </clipPath>
+    <clipPath id="lobe-bottom">
+      <path d="M 0 212.8 L 256 65 V 256 H 0 Z" />
+    </clipPath>
+  </defs>
+  <rect x="40" y="36" width="176" height="184" rx="44" fill="#000000" />
+  <rect x="79" y="70" width="98" height="58" rx="29" fill="#FFFFFF" clip-path="url(#lobe-top)" />
+  <rect x="79" y="124" width="98" height="58" rx="29" fill="#FFFFFF" clip-path="url(#lobe-bottom)" />
+</svg>

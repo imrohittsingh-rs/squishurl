@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" fill="none" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <!-- Warm peach-coral glow matching hero-bg.svg -->
+    <radialGradient id="peach-coral-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FCD3CF" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#FDDAD5" stop-opacity="0.38" />
+      <stop offset="78%" stop-color="#FDE5E1" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Soft rose-blush glow matching hero-bg.svg -->
+    <radialGradient id="blush-rose-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FAD6E2" stop-opacity="0.68" />
+      <stop offset="45%" stop-color="#FBD7E3" stop-opacity="0.35" />
+      <stop offset="78%" stop-color="#FBD7E3" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Cool airy mist echoing hero-bg.svg's bottom-right corner -->
+    <radialGradient id="airy-mist-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#F2F8F8" stop-opacity="0.6" />
+      <stop offset="55%" stop-color="#F3F1F6" stop-opacity="0.25" />
+      <stop offset="80%" stop-color="#F3F1F6" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="430" cy="32" rx="360" ry="190" fill="url(#peach-coral-glow)" />
+  <ellipse cx="770" cy="32" rx="360" ry="190" fill="url(#blush-rose-glow)" />
+  <ellipse cx="940" cy="110" rx="260" ry="150" fill="url(#airy-mist-glow)" />
+</svg>
