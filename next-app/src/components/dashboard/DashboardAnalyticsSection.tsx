@@ -195,6 +195,9 @@ export default function DashboardAnalyticsSection({
       "Destination URL",
       "Timestamp",
       "IP",
+      "Country",
+      "City",
+      "Continent",
       "Referer",
       "User Agent",
     ];
@@ -206,6 +209,9 @@ export default function DashboardAnalyticsSection({
           v.urlItem.redirectUrl,
           new Date(v.timestampMs).toISOString(),
           v.ip || "",
+          v.country || "",
+          v.city || "",
+          v.continent || "",
           v.referer || "Direct",
           v.userAgent || "",
         ]

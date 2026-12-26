@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/dbConnect";
+import { extractGeoFromHeaders } from "@/lib/geo";
 
 export async function GET(
   _req: Request,
@@ -16,6 +17,8 @@ export async function GET(
     reqHeaders.get("x-real-ip") ||
     undefined;
 
+  const { country, city, continent } = extractGeoFromHeaders(reqHeaders);
+
   const entry = await db.collection("urls").findOneAndUpdate(
     {
       shortId,
@@ -28,6 +31,9 @@ export async function GET(
           ip,
           userAgent: reqHeaders.get("user-agent") || undefined,
           referer: reqHeaders.get("referer") || undefined,
+          ...(country ? { country } : {}),
+          ...(city ? { city } : {}),
+          ...(continent ? { continent } : {}),
         },
       } as never,
     },

@@ -3,6 +3,9 @@ export type VisitEntry = {
   ip?: string;
   userAgent?: string;
   referer?: string;
+  country?: string;
+  city?: string;
+  continent?: string;
 };
 
 export type ShortUrlItem = {

@@ -3,9 +3,6 @@ import type { ShortUrlItem, VisitEntry } from "@/types/url";
 export type FlattenedVisit = VisitEntry & {
   urlItem: ShortUrlItem;
   timestampMs: number;
-  country?: string;
-  city?: string;
-  continent?: string;
 };
 
 export type FilterKey =
